@@ -1,0 +1,3946 @@
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XYM Harvest Tracker ver1.0 | Symbol (XYM) 月別ハーベスト管理</title>
+  <style>
+    /* =========================================================================
+       デザインシステム / Symbol紫基調ダークUI（外部CDN完全ゼロ・スマホ1画面最適化）
+       ========================================================================= */
+    :root {
+      --bg-deep: #090512;
+      --bg-mid: #130b24;
+      --bg-card: rgba(21, 12, 41, 0.86);
+      --bg-subcard: rgba(11, 6, 23, 0.72);
+      --bg-input: rgba(9, 5, 18, 0.9);
+      --border-subtle: rgba(168, 85, 247, 0.28);
+      --border-strong: rgba(216, 180, 254, 0.48);
+
+      --purple-400: #a855f7;
+      --purple-300: #c084fc;
+      --violet-500: #8b5cf6;
+      --magenta-400: #e879f9;
+      --lavender-200: #e9d5ff;
+
+      --text-main: #f5f3ff;
+      --text-sub: #d8b4fe;
+      --text-muted: rgba(216, 180, 254, 0.66);
+
+      --positive: #34d399;
+      --positive-bg: rgba(16, 185, 129, 0.16);
+      --negative: #fb7185;
+      --negative-bg: rgba(244, 63, 94, 0.16);
+      --warning: #fbbf24;
+      --warning-bg: rgba(245, 158, 11, 0.16);
+
+      --radius-xl: 16px;
+      --radius-lg: 12px;
+      --radius-md: 9px;
+
+      --shadow-card: 0 10px 28px rgba(3, 1, 10, 0.56);
+      --shadow-glow: 0 0 22px rgba(139, 92, 246, 0.3);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-deep);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(ellipse 85% 45% at 50% -8%, rgba(139, 92, 246, 0.3), transparent 65%),
+        radial-gradient(circle at 92% 20%, rgba(232, 121, 249, 0.14), transparent 40%),
+        radial-gradient(circle at 8% 84%, rgba(124, 58, 237, 0.16), transparent 45%),
+        linear-gradient(180deg, #090512 0%, #130b24 55%, #090512 100%);
+      background-attachment: fixed;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       1. 超コンパクト・非追従ヘッダー（sticky / fixed 不使用）
+       ========================================================================= */
+    .app-header {
+      background: rgba(13, 7, 26, 0.88);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex-shrink: 1;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #8b5cf6, #c084fc 55%, #e879f9);
+      padding: 1.5px;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.4);
+    }
+
+    .brand-icon-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 6.5px;
+      background: #120825;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: linear-gradient(90deg, #ffffff 0%, #e9d5ff 55%, #c084fc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .brand-ver {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      letter-spacing: 0.01em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .node-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 9, 32, 0.92);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-sub);
+      max-width: 96px;
+    }
+
+    .node-pill-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: rgba(192, 132, 252, 0.48);
+    }
+
+    .status-dot.online { background: var(--positive); box-shadow: 0 0 7px var(--positive); }
+    .status-dot.loading { background: var(--warning); animation: pulse 1.1s infinite; }
+    .status-dot.error { background: var(--negative); }
+
+    .header-settings-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(139, 92, 246, 0.14);
+      color: var(--lavender-200);
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .header-settings-btn:hover {
+      background: rgba(139, 92, 246, 0.28);
+      color: #ffffff;
+    }
+
+    .header-settings-drawer {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 10px 10px;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       メインレイアウト & 共通カード・フォーム
+       ========================================================================= */
+    .main-container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 10px 10px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      padding: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .section-bar {
+      display: inline-block;
+      width: 3.5px;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #e879f9, #8b5cf6);
+    }
+
+    /* ボタン共通 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 38px;
+      padding: 7px 13px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      border-radius: 8px;
+    }
+
+    .btn-primary {
+      color: #ffffff;
+      background: linear-gradient(135deg, #7c3aed 0%, #9333ea 52%, #c026d3 100%);
+      border-color: rgba(232, 121, 249, 0.38);
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.35);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 52%, #d946ef 100%);
+    }
+
+    .btn-secondary {
+      color: #f3e8ff;
+      background: rgba(139, 92, 246, 0.2);
+      border-color: rgba(192, 132, 252, 0.38);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(139, 92, 246, 0.34);
+    }
+
+    .btn-ghost {
+      color: var(--text-sub);
+      background: rgba(9, 5, 18, 0.62);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(139, 92, 246, 0.22);
+      color: #ffffff;
+    }
+
+    .btn-fav-active {
+      color: #fef3c7;
+      background: rgba(245, 158, 11, 0.24);
+      border-color: rgba(251, 191, 36, 0.52);
+    }
+
+    .btn-danger {
+      color: #ffe4e6;
+      background: rgba(244, 63, 94, 0.22);
+      border-color: rgba(251, 113, 133, 0.45);
+    }
+
+    .btn-amber {
+      color: #fef3c7;
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(251, 191, 36, 0.44);
+    }
+
+    .input-field, .select-field {
+      width: 100%;
+      min-height: 38px;
+      padding: 7px 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid rgba(168, 85, 247, 0.36);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.84rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-field:focus, .select-field:focus {
+      border-color: var(--purple-300);
+      box-shadow: 0 0 0 2.5px rgba(139, 92, 246, 0.28);
+    }
+
+    .input-field::placeholder {
+      color: rgba(216, 180, 254, 0.36);
+    }
+
+    .select-field option {
+      background: #130b24;
+      color: #f5f3ff;
+    }
+
+    /* 接続ノード設定ドロワー */
+    .settings-panel {
+      padding: 12px;
+      border-radius: var(--radius-lg);
+      background: rgba(14, 8, 29, 0.96);
+      border: 1px solid rgba(192, 132, 252, 0.34);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settings-current-node {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(9, 5, 18, 0.78);
+      border: 1px solid rgba(168, 85, 247, 0.22);
+      font-size: 0.74rem;
+      color: var(--text-sub);
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .node-test-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .node-test-row .input-field {
+      flex: 1 1 200px;
+      min-height: 34px;
+      font-size: 0.78rem;
+    }
+
+    .node-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .preset-chip {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--text-sub);
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      cursor: pointer;
+    }
+
+    .preset-chip:hover {
+      background: rgba(139, 92, 246, 0.32);
+      color: #ffffff;
+    }
+
+    .test-result-box {
+      font-size: 0.74rem;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+
+    .test-result-box.ok {
+      background: var(--positive-bg);
+      border-color: rgba(52, 211, 153, 0.38);
+      color: #a7f3d0;
+    }
+
+    .test-result-box.ng {
+      background: var(--negative-bg);
+      border-color: rgba(251, 113, 133, 0.38);
+      color: #fecdd3;
+    }
+
+    .cache-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(168, 85, 247, 0.18);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       2. コンパクトアドレス検索バー & 保存済みお気に入りチップ
+       ========================================================================= */
+    .search-compact-card {
+      padding: 10px;
+    }
+
+    .search-bar-row {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .address-input-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .address-input-wrap .input-field {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding-right: 32px;
+      height: 38px;
+    }
+
+    .icon-clear-btn {
+      position: absolute;
+      right: 3px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-clear-btn:hover {
+      background: rgba(139, 92, 246, 0.25);
+      color: #ffffff;
+    }
+
+    .fav-icon-btn {
+      width: 38px;
+      min-width: 38px;
+      height: 38px;
+      padding: 0;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .search-submit-btn {
+      height: 38px;
+      padding: 0 13px;
+      flex-shrink: 0;
+    }
+
+    .saved-chips-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 7px;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .saved-chips-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .saved-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 8px;
+      background: rgba(9, 5, 18, 0.85);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      overflow: hidden;
+    }
+
+    .saved-chip-select {
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .saved-chip-select:hover {
+      background: rgba(139, 92, 246, 0.24);
+    }
+
+    .saved-chip-del {
+      border: none;
+      border-left: 1px solid rgba(168, 85, 247, 0.22);
+      background: transparent;
+      color: var(--text-muted);
+      padding: 4px 7px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      line-height: 1;
+    }
+
+    .saved-chip-del:hover {
+      background: rgba(244, 63, 94, 0.24);
+      color: #fda4af;
+    }
+
+    /* リアルタイム進捗 & ログ */
+    .progress-panel {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: var(--radius-lg);
+      background: rgba(9, 5, 18, 0.94);
+      border: 1px solid rgba(192, 132, 252, 0.44);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .progress-phase-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #f3e8ff;
+      min-width: 0;
+    }
+
+    .progress-percent {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--purple-300);
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(76, 29, 149, 0.5);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7c3aed, #a855f7, #e879f9);
+      transition: width 0.22s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .progress-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .comm-log {
+      max-height: 96px;
+      overflow-y: auto;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(5, 2, 12, 0.92);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      line-height: 1.45;
+      color: #d8b4fe;
+    }
+
+    .comm-log-entry {
+      display: flex;
+      gap: 6px;
+      word-break: break-all;
+    }
+
+    .comm-log-time { color: rgba(192, 132, 252, 0.52); flex-shrink: 0; }
+    .comm-log-entry.ok { color: #6ee7b7; }
+    .comm-log-entry.warn { color: #fcd34d; }
+    .comm-log-entry.err { color: #fda4af; }
+
+    /* エラー / 情報バナー */
+    .alert-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .alert-box.error {
+      background: rgba(136, 19, 55, 0.45);
+      border: 1px solid rgba(251, 113, 133, 0.54);
+      color: #ffe4e6;
+    }
+
+    .alert-body { flex: 1; min-width: 0; }
+    .alert-title { margin: 0 0 3px; font-weight: 800; font-size: 0.84rem; }
+    .alert-text { margin: 0; line-height: 1.45; word-break: break-word; }
+    .alert-tips { margin: 6px 0 0; padding-left: 16px; font-size: 0.73rem; opacity: 0.92; }
+    .alert-tips li { margin-bottom: 2px; }
+
+    /* 初期案内 */
+    .landing-card {
+      text-align: center;
+      padding: 28px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .landing-emblem {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(192, 132, 252, 0.36);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .landing-title { margin: 0; font-size: 0.96rem; font-weight: 800; color: #ffffff; }
+    .landing-desc { margin: 0; max-width: 460px; font-size: 0.78rem; color: var(--text-muted); }
+
+    /* =========================================================================
+       全体サマリーKPI（スマホはタイトな2×2グリッド）
+       ========================================================================= */
+    .account-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: var(--radius-lg);
+      background: rgba(21, 12, 41, 0.78);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.72rem;
+    }
+
+    .account-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .account-addr-short {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--lavender-200);
+      font-size: 0.73rem;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill-badge.active {
+      background: var(--positive-bg);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      color: #a7f3d0;
+    }
+
+    .pill-badge.inactive {
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(168, 85, 247, 0.32);
+      color: var(--text-sub);
+    }
+
+    .pill-badge.warn {
+      background: var(--warning-bg);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      color: #fde68a;
+    }
+
+    .copy-mini-btn {
+      border: 1px solid var(--border-subtle);
+      background: rgba(139, 92, 246, 0.14);
+      color: var(--text-sub);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .copy-mini-btn:hover {
+      background: rgba(139, 92, 246, 0.3);
+      color: #ffffff;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .kpi-card {
+      border-radius: var(--radius-lg);
+      padding: 8px 10px;
+      background: linear-gradient(145deg, rgba(33, 18, 63, 0.92), rgba(15, 8, 31, 0.96));
+      border: 1px solid rgba(168, 85, 247, 0.32);
+      min-width: 0;
+    }
+
+    .kpi-card.highlight {
+      border-color: rgba(216, 180, 254, 0.5);
+      box-shadow: 0 0 16px rgba(139, 92, 246, 0.24);
+    }
+
+    .kpi-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .balance-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(192, 132, 252, 0.42);
+      background: linear-gradient(180deg, rgba(139, 92, 246, 0.34), rgba(91, 33, 182, 0.38));
+      box-shadow: 0 2px 0 rgba(46, 16, 101, 0.9);
+      color: #f3e8ff;
+      font-family: inherit;
+      font-size: 0.64rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .balance-toggle-btn:hover {
+      background: linear-gradient(180deg, rgba(168, 85, 247, 0.46), rgba(109, 40, 217, 0.5));
+      color: #ffffff;
+    }
+
+    .balance-toggle-btn:active {
+      transform: translateY(1.5px);
+      box-shadow: 0 0.5px 0 rgba(46, 16, 101, 0.9);
+    }
+
+    .balance-toggle-btn.is-hidden {
+      background: linear-gradient(180deg, rgba(232, 121, 249, 0.28), rgba(147, 51, 234, 0.36));
+      border-color: rgba(240, 171, 252, 0.62);
+      color: #fae8ff;
+    }
+
+    .balance-masked {
+      letter-spacing: 0.12em;
+      color: var(--text-sub);
+    }
+
+    .kpi-value {
+      margin: 3px 0 2px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-value.gradient {
+      background: linear-gradient(90deg, #ffffff 0%, #f3e8ff 50%, #e879f9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .kpi-unit {
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--purple-300);
+      margin-left: 3px;
+    }
+
+    .kpi-sub {
+      margin: 0;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       3. 月別ハーベスト & グラフ 1画面統合セクション（スマホ約460〜500px以内）
+       ========================================================================= */
+    .monthly-one-screen {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* Row 1: 年フィルター（1行横スクロール・折り返し禁止・高さ約30px） */
+    .year-tabs-bar {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 3px;
+      border-radius: 10px;
+      background: rgba(9, 5, 18, 0.88);
+      border: 1px solid var(--border-subtle);
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .year-tabs-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .year-tab {
+      flex: 0 0 auto;
+      height: 24px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .year-tab:hover {
+      background: rgba(139, 92, 246, 0.22);
+      color: #ffffff;
+    }
+
+    .year-tab.active {
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #ffffff;
+      box-shadow: 0 1px 8px rgba(139, 92, 246, 0.45);
+    }
+
+    /* Row 2: 月セレクター統合バー [ ◀ ] + <select> + [ ▶ ]（高さ約36px） */
+    .month-nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+    }
+
+    .month-step-btn {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      border-radius: 9px;
+      border: 1px solid rgba(168, 85, 247, 0.36);
+      background: rgba(139, 92, 246, 0.18);
+      color: #f3e8ff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .month-step-btn:hover:not(:disabled) {
+      background: rgba(139, 92, 246, 0.36);
+      color: #ffffff;
+    }
+
+    .month-step-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .month-nav-select {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 36px;
+      min-height: 36px;
+      padding: 0 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Row 3: 選択月ハイライトカード（高さ約105〜115px・スマホでも必ず横2列） */
+    .selected-month-compact {
+      border-radius: 12px;
+      padding: 8px 10px;
+      background: linear-gradient(135deg, rgba(46, 20, 86, 0.92), rgba(20, 10, 42, 0.96));
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .sm-header-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .sm-head-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .sm-badge {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      background: rgba(139, 92, 246, 0.42);
+      border: 1px solid rgba(216, 180, 254, 0.45);
+      color: #f3e8ff;
+      white-space: nowrap;
+    }
+
+    .sm-period-title {
+      margin: 0;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sm-compare-label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sm-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .sm-kpi-box {
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: rgba(9, 5, 18, 0.68);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .sm-kpi-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      line-height: 1.15;
+    }
+
+    .sm-kpi-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.26rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sm-kpi-val.neon {
+      background: linear-gradient(90deg, #ffffff 0%, #f5d0fe 60%, #e879f9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .sm-kpi-unit {
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--purple-300);
+      margin-left: 2px;
+    }
+
+    .mom-pill {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      max-width: 100%;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.68rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mom-pill.up {
+      background: var(--positive-bg);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.34);
+    }
+
+    .mom-pill.down {
+      background: var(--negative-bg);
+      color: #fda4af;
+      border: 1px solid rgba(251, 113, 133, 0.34);
+    }
+
+    .mom-pill.flat {
+      background: rgba(139, 92, 246, 0.16);
+      color: var(--text-muted);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+    }
+
+    /* Row 4: 月別SVG複合グラフカード（高さ約235〜248px・1行ヘッダー） */
+    .chart-compact-card {
+      position: relative;
+      border-radius: 12px;
+      padding: 8px 10px 6px;
+      background: rgba(9, 5, 18, 0.82);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+    }
+
+    .chart-single-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: nowrap;
+      margin-bottom: 4px;
+    }
+
+    .chart-title-inline {
+      margin: 0;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #f3e8ff;
+      white-space: nowrap;
+    }
+
+    .chart-legend-inline {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.68rem;
+      color: var(--text-sub);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-sq {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #c084fc, #7c3aed);
+    }
+
+    .legend-ln {
+      width: 12px;
+      height: 2.5px;
+      border-radius: 99px;
+      background: #e879f9;
+      box-shadow: 0 0 6px #e879f9;
+    }
+
+    .chart-stage {
+      position: relative;
+      width: 100%;
+      height: 194px;
+      user-select: none;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 20;
+      pointer-events: none;
+      min-width: 148px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: rgba(12, 6, 26, 0.96);
+      border: 1px solid rgba(216, 180, 254, 0.56);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      font-size: 0.72rem;
+      color: #f5f3ff;
+      opacity: 0;
+      transition: opacity 0.12s ease, transform 0.06s ease;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    .tt-title {
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.24);
+    }
+
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .tt-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    .chart-tiny-hint {
+      margin: 2px 0 0;
+      text-align: right;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    /* =========================================================================
+       4. 月別テーブル & 詳細ハーベスト履歴（1画面エリアの下）
+       ========================================================================= */
+    .table-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .segmented-toggle {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 8px;
+      background: rgba(9, 5, 18, 0.88);
+      border: 1px solid var(--border-subtle);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #ffffff;
+    }
+
+    .seg-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 11px;
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      background: rgba(9, 5, 18, 0.78);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 410px;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.data-table th {
+      padding: 8px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: rgba(76, 29, 149, 0.36);
+      border-bottom: 1px solid rgba(168, 85, 247, 0.24);
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 8px 8px;
+      font-size: 0.76rem;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.14);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    table.data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table tbody tr.clickable {
+      cursor: pointer;
+    }
+
+    table.data-table tbody tr.clickable:hover {
+      background: rgba(139, 92, 246, 0.16);
+    }
+
+    table.data-table tbody tr.selected-row {
+      background: rgba(139, 92, 246, 0.28);
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .sort-btn {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 0;
+    }
+
+    .explorer-link {
+      color: #c084fc;
+      text-decoration: none;
+      font-family: var(--font-mono);
+      border-bottom: 1px dashed rgba(192, 132, 252, 0.45);
+    }
+
+    .explorer-link:hover {
+      color: #e879f9;
+      border-color: #e879f9;
+    }
+
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* トースト通知 */
+    .toast-container {
+      position: fixed;
+      right: 12px;
+      bottom: 14px;
+      left: 12px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      max-width: 360px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.58);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      background: rgba(24, 12, 48, 0.96);
+      color: #f5f3ff;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { background: rgba(6, 78, 59, 0.96); border-color: rgba(52, 211, 153, 0.5); color: #ecfdf5; }
+    .toast.error { background: rgba(136, 19, 55, 0.96); border-color: rgba(251, 113, 133, 0.55); color: #fff1f2; }
+    .toast.warning { background: rgba(120, 53, 15, 0.96); border-color: rgba(251, 191, 36, 0.5); color: #fffbeb; }
+
+    .app-footer {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 10px 28px;
+      border-top: 1px solid rgba(168, 85, 247, 0.15);
+      text-align: center;
+      font-size: 0.69rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       タブレット・PC向けレスポンシブ拡張
+       ========================================================================= */
+    @media (min-width: 640px) {
+      .header-inner { padding: 10px 20px; }
+      .header-settings-drawer { padding: 0 20px 12px; }
+      .brand-title { font-size: 1.05rem; }
+      .node-pill { max-width: 220px; }
+      .main-container { padding: 16px 20px 48px; gap: 16px; }
+      .glass-card { padding: 16px; }
+      .monthly-one-screen { padding: 16px; gap: 12px; }
+      .settings-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-value { font-size: 1.24rem; }
+      .sm-kpi-val { font-size: 1.48rem; }
+      .chart-stage { height: 270px; }
+      table.data-table th, table.data-table td { padding: 10px 12px; font-size: 0.82rem; }
+      .toast-container { left: auto; }
+    }
+
+    @media (min-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+      .chart-stage { height: 310px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- トースト通知 -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- 1. 非固定・1行超コンパクトヘッダー -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <div class="brand-icon-inner">
+            <svg width="17" height="17" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="logoGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f0abfc" />
+                  <stop offset="50%" stop-color="#c084fc" />
+                  <stop offset="100%" stop-color="#7c3aed" />
+                </linearGradient>
+              </defs>
+              <polygon points="32,5 56,18.5 56,45.5 32,59 8,45.5 8,18.5" stroke="url(#logoGrad)" stroke-width="4" fill="rgba(139,92,246,0.16)" />
+              <path d="M22 21L42 43M42 21L22 43" stroke="url(#logoGrad)" stroke-width="4.2" stroke-linecap="round" />
+              <circle cx="32" cy="32" r="4.5" fill="#f5f3ff" />
+            </svg>
+          </div>
+        </div>
+        <div class="brand-title-group">
+          <h1 class="brand-title">XYM Harvest Tracker</h1>
+          <span class="brand-ver">ver1.0</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="node-pill" title="現在接続中のSymbolノード">
+          <span id="header-node-dot" class="status-dot"></span>
+          <span id="header-node-text" class="node-pill-text">未接続</span>
+        </div>
+        <button id="toggle-node-settings-btn" type="button" class="header-settings-btn" aria-expanded="false">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>ノード設定</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 折りたたみ：接続ノード設定パネル -->
+    <div id="node-settings-drawer" class="header-settings-drawer hidden">
+      <div class="settings-panel">
+        <div class="settings-current-node">
+          <span>接続ノード:</span>
+          <strong id="settings-active-node-url" class="mono" style="color:#f3e8ff;">自動探索待機中</strong>
+        </div>
+
+        <div class="settings-grid">
+          <div>
+            <label for="node-mode-select" class="field-label">ノード接続方式</label>
+            <select id="node-mode-select" class="select-field">
+              <option value="auto" selected>自動選択（最速HTTPSノードを並列探索）</option>
+              <option value="manual">任意のノードURLを手動指定</option>
+            </select>
+          </div>
+          <div>
+            <label for="max-pages-select" class="field-label">履歴取得ページ上限（1ページ=最大100件）</label>
+            <select id="max-pages-select" class="select-field">
+              <option value="5">直近 5ページ（高速）</option>
+              <option value="20" selected>直近 20ページ（標準）</option>
+              <option value="0">全件取得（上限なし）</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="manual-node-section" class="hidden">
+          <label for="custom-node-url" class="field-label">接続ノード URL（https://...:3001）</label>
+          <div class="node-test-row">
+            <input id="custom-node-url" class="input-field mono" type="url" placeholder="https://sym-main-03.opening-line.jp:3001" value="https://sym-main-03.opening-line.jp:3001" />
+            <button id="test-node-btn" type="button" class="btn btn-secondary btn-sm">接続テスト</button>
+          </div>
+          <div style="margin-top:6px;">
+            <div id="node-presets" class="node-presets"></div>
+          </div>
+        </div>
+
+        <div id="auto-node-test-row" class="node-test-row">
+          <button id="auto-test-btn" type="button" class="btn btn-secondary btn-sm">接続テスト（自動探索）</button>
+          <span style="font-size:0.7rem;color:var(--text-muted);">内蔵HTTPSノード＋symbol.servicesから自動選択</span>
+        </div>
+
+        <div id="node-test-result" class="test-result-box hidden"></div>
+
+        <div class="cache-meta-row">
+          <span id="block-cache-info">ブロック日時キャッシュ: 0件</span>
+          <button id="clear-cache-btn" type="button" class="btn btn-ghost btn-sm">キャッシュをクリア</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="main-container">
+
+    <!-- 2. コンパクトアドレス検索カード -->
+    <section class="glass-card search-compact-card">
+      <form id="search-form" novalidate>
+        <div class="search-bar-row">
+          <div class="address-input-wrap">
+            <label for="address-input" class="sr-only">Symbolアドレス</label>
+            <input
+              id="address-input"
+              class="input-field"
+              type="text"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="Symbolアドレス (N... 39文字)"
+            />
+            <button id="clear-input-btn" type="button" class="icon-clear-btn hidden" title="入力をクリア">✕</button>
+          </div>
+
+          <button id="favorite-toggle-btn" type="button" class="btn btn-ghost fav-icon-btn" title="お気に入り登録 / 解除">
+            <span id="fav-star-icon">☆</span>
+          </button>
+
+          <button id="search-btn" type="submit" class="btn btn-primary search-submit-btn">
+            <span id="search-btn-spinner" class="spinner hidden"></span>
+            <span id="search-btn-label">調査</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- コンパクトな保存済みお気に入りチップ（登録があるとき表示） -->
+      <div id="saved-chips-row" class="saved-chips-row hidden"></div>
+
+      <!-- リアルタイム進捗 & ログ -->
+      <div id="progress-panel" class="progress-panel hidden" aria-live="polite">
+        <div class="progress-top">
+          <div class="progress-phase-wrap">
+            <span class="spinner"></span>
+            <span id="progress-phase">準備中...</span>
+          </div>
+          <span id="progress-percent" class="progress-percent">0%</span>
+        </div>
+
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <div class="progress-meta">
+          <span id="progress-detail">待機中...</span>
+          <div class="progress-actions">
+            <button id="finish-early-btn" type="button" class="btn btn-amber btn-sm hidden">ここまでで集計</button>
+            <button id="cancel-scan-btn" type="button" class="btn btn-danger btn-sm">キャンセル</button>
+          </div>
+        </div>
+
+        <div id="comm-log" class="comm-log"></div>
+      </div>
+
+      <!-- エラー表示 -->
+      <div id="alert-container" class="hidden"></div>
+    </section>
+
+    <!-- 初期案内（検索前） -->
+    <section id="landing-section" class="glass-card landing-card">
+      <div class="landing-emblem" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2">
+          <path d="M18 20V10M12 20V4M6 20v-6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <h2 class="landing-title">Symbolアドレスを入力して調査</h2>
+      <p class="landing-desc">
+        メインネットアドレス（N始まり・ハイフン有無両対応）を入れて「調査」を押すと、月別ハーベスト回数・取得XYM数・グラフをコンパクトに表示します。
+      </p>
+    </section>
+
+    <!-- ダッシュボード本体 -->
+    <div id="dashboard-root" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+
+      <!-- アカウント状態ミニバー -->
+      <div class="account-strip">
+        <div class="account-strip-left">
+          <span id="badge-harvest-link" class="pill-badge active">● 委任リンク済</span>
+          <span id="badge-partial" class="pill-badge warn hidden">途中集計</span>
+          <span id="badge-estimated-note" class="pill-badge warn hidden">一部日時近似</span>
+          <span id="disp-address-short" class="account-addr-short"></span>
+        </div>
+        <button id="copy-address-btn" type="button" class="copy-mini-btn">アドレスコピー</button>
+      </div>
+
+      <!-- 全体サマリーKPI（スマホ2×2タイトグリッド・4枚のみ） -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">総ハーベスト回数</div>
+          <div class="kpi-value"><span id="kpi-count">0</span><span class="kpi-unit">回</span></div>
+          <p id="kpi-period" class="kpi-sub">期間: -</p>
+        </div>
+
+        <div class="kpi-card highlight">
+          <div class="kpi-label">総取得XYM数</div>
+          <div class="kpi-value gradient"><span id="kpi-total-xym">0.00</span><span class="kpi-unit">XYM</span></div>
+          <p id="kpi-months-count" class="kpi-sub">対象: 0ヶ月</p>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label-row">
+            <div class="kpi-label">アカウント残高</div>
+            <button id="toggle-balance-btn" type="button" class="balance-toggle-btn" aria-pressed="false" title="アカウント残高の表示／非表示を切替">
+              <span id="toggle-balance-icon" aria-hidden="true"></span>
+              <span id="toggle-balance-label">非表示</span>
+            </button>
+          </div>
+          <div class="kpi-value"><span id="kpi-balance">0</span><span id="kpi-balance-unit" class="kpi-unit">XYM</span></div>
+          <p id="kpi-importance" class="kpi-sub">Imp: 0.00000%</p>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">最新ハーベスト日時</div>
+          <div class="kpi-value" style="font-size:0.95rem;"><span id="kpi-latest-date">-</span></div>
+          <p id="kpi-latest-time" class="kpi-sub">JST</p>
+        </div>
+      </section>
+
+      <!-- ハーベスト0件時の案内 -->
+      <section id="zero-harvest-notice" class="glass-card hidden" style="text-align:center;padding:22px 14px;">
+        <h3 style="margin:0 0 4px;color:#ffffff;font-size:0.92rem;">ハーベスト履歴が見つかりませんでした</h3>
+        <p style="margin:0;font-size:0.78rem;color:var(--text-muted);">
+          アカウント残高は取得できましたが、スキャン範囲内に8515ハーベスト報酬はありませんでした。
+        </p>
+      </section>
+
+      <!-- ===================================================================
+           3. 月別ハーベスト & グラフ 1画面統合セクション（スマホ約460px設計）
+           =================================================================== -->
+      <section id="monthly-analytics-section" class="glass-card monthly-one-screen">
+
+        <!-- Row 1: 年フィルター（1行横スクロール・折り返し禁止） -->
+        <div id="year-tabs" class="year-tabs-bar" role="tablist" aria-label="年フィルター"></div>
+
+        <!-- Row 2: 月セレクター統合バー [ ◀ ] + <select> + [ ▶ ] -->
+        <div class="month-nav-bar">
+          <button id="prev-month-btn" type="button" class="month-step-btn" title="前の月へ" aria-label="前の月へ">◀</button>
+          <label for="month-select" class="sr-only">対象月を選択</label>
+          <select id="month-select" class="select-field month-nav-select"></select>
+          <button id="next-month-btn" type="button" class="month-step-btn" title="次の月へ" aria-label="次の月へ">▶</button>
+        </div>
+
+        <!-- Row 3: 選択月ハイライトカード（横2列固定：回数 & 取得XYM数） -->
+        <div class="selected-month-compact">
+          <div class="sm-header-line">
+            <div class="sm-head-left">
+              <span class="sm-badge">選択月</span>
+              <h2 id="sm-title" class="sm-period-title">全期間合計</h2>
+            </div>
+            <span id="sm-compare-label" class="sm-compare-label"></span>
+          </div>
+
+          <div class="sm-two-col">
+            <div class="sm-kpi-box">
+              <div class="sm-kpi-label">ハーベスト回数</div>
+              <div class="sm-kpi-val"><span id="sm-count">0</span><span class="sm-kpi-unit">回</span></div>
+              <div id="sm-count-mom"></div>
+            </div>
+
+            <div class="sm-kpi-box">
+              <div class="sm-kpi-label">取得XYM数</div>
+              <div class="sm-kpi-val neon"><span id="sm-xym">0.00</span><span class="sm-kpi-unit">XYM</span></div>
+              <div id="sm-xym-mom"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 4: 月別SVG複合グラフカード（1行ヘッダー＋棒グラフ＋発光折れ線） -->
+        <div class="chart-compact-card">
+          <div class="chart-single-header">
+            <h3 class="chart-title-inline">月別推移</h3>
+            <div class="chart-legend-inline">
+              <span class="legend-item"><span class="legend-sq"></span>XYM(左)</span>
+              <span class="legend-item"><span class="legend-ln"></span>回数(右)</span>
+            </div>
+          </div>
+
+          <div id="chart-stage" class="chart-stage">
+            <svg id="monthly-svg" class="chart-svg" role="img" aria-label="月別取得XYM数とハーベスト回数の推移グラフ"></svg>
+            <div id="chart-tooltip" class="chart-tooltip"></div>
+          </div>
+          <p class="chart-tiny-hint">棒・点タップで月を選択</p>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           4. 月別サマリーテーブル（5列のみ）
+           =================================================================== -->
+      <section id="monthly-table-section" class="glass-card">
+        <div class="table-head-bar">
+          <h2 class="section-title">
+            <span class="section-bar"></span>
+            月別サマリー
+          </h2>
+          <button id="export-monthly-csv-btn" type="button" class="btn btn-secondary btn-sm">月別CSV出力</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><button type="button" class="sort-btn" data-sort="monthKey"><span>年月</span><span class="sort-ind">↓</span></button></th>
+                <th class="text-right"><button type="button" class="sort-btn" data-sort="count"><span>回数</span><span class="sort-ind">↕</span></button></th>
+                <th class="text-right"><button type="button" class="sort-btn" data-sort="totalXym"><span>取得XYM</span><span class="sort-ind">↕</span></button></th>
+                <th class="text-right"><button type="button" class="sort-btn" data-sort="momCount"><span>前月比(回数)</span><span class="sort-ind">↕</span></button></th>
+                <th class="text-right"><button type="button" class="sort-btn" data-sort="momXym"><span>前月比(XYM)</span><span class="sort-ind">↕</span></button></th>
+              </tr>
+            </thead>
+            <tbody id="monthly-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           5. 詳細ハーベスト履歴テーブル
+           =================================================================== -->
+      <section id="history-section" class="glass-card">
+        <div class="table-head-bar">
+          <h2 class="section-title">
+            <span class="section-bar"></span>
+            <span id="history-title">詳細履歴</span>
+          </h2>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+            <div class="segmented-toggle" role="group" aria-label="履歴表示範囲">
+              <button id="history-mode-month" type="button" class="seg-btn">選択月のみ</button>
+              <button id="history-mode-all" type="button" class="seg-btn active">全履歴</button>
+            </div>
+            <button id="export-history-csv-btn" type="button" class="btn btn-secondary btn-sm">詳細CSV出力</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" style="min-width:340px;">
+            <thead>
+              <tr>
+                <th>日時 (JST)</th>
+                <th>ブロック高</th>
+                <th class="text-right">取得XYM</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="history-pagination" class="pagination-bar hidden">
+          <span id="history-count-info"></span>
+          <button id="load-more-btn" type="button" class="btn btn-secondary btn-sm">さらに表示</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    XYM Harvest Tracker ver1.0 — Symbol (XYM) Mainnet Personal Tool（同一ブロック8515レシート合算集計）
+  </footer>
+
+  <!-- =========================================================================
+       アプリケーション本体ロジック（Pure Vanilla JS / 外部CDN依存ゼロ）
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 定数
+      // =======================================================================
+      var XYM_MOSAIC_ID = '6BED913FA20223F8';
+      var HARVEST_RECEIPT_TYPE = 8515;
+      var MAINNET_EPOCH_MS = 1615853185000;
+      var DEFAULT_TOTAL_IMPORTANCE = 7842928625000000;
+      var BLOCK_TIME_ESTIMATE_MS = 30000;
+      var BLOCK_CONCURRENCY = 5;
+      var HISTORY_PAGE_SIZE = 50;
+      var MAX_PERSISTED_BLOCKS = 4000;
+
+      // localStorage キー
+      var STORAGE_SAVED_KEY = 'xym_harvest_tracker_saved_v4';
+      var STORAGE_LAST_ADDR_KEY = 'xym_harvest_tracker_last_addr_v4';
+      var STORAGE_BLOCK_CACHE_KEY = 'xym_harvest_tracker_block_ts_v4';
+      var STORAGE_HIDE_BALANCE_KEY = 'xym_harvest_tracker_hide_balance_v4';
+
+      // 内蔵HTTPS Symbolメインネットノード候補
+      var BUILTIN_NODES = [
+        'https://sym-main-03.opening-line.jp:3001',
+        'https://sym-main-01.opening-line.jp:3001',
+        'https://symbol-sakura-16.next-web-technology.com:3001',
+        'https://xymharvesting.net:3001',
+        'https://00fabf14.xym.stir-hosyu.com:3001',
+        'https://nemtus.symbol-node.com:3001',
+        'https://sakia.harvestasya.com:3001',
+        'https://symbol.services:3001',
+        'https://dual-1.nodes-xym.work:3001',
+        'https://node.xym.jp:3001'
+      ];
+
+      var SYMBOL_SERVICES_NODES_URL = 'https://symbol.services/nodes?ssl=true&limit=10';
+
+      // =======================================================================
+      // アプリケーション状態
+      // =======================================================================
+      var state = {
+        isScanning: false,
+        finishEarlyRequested: false,
+        abortController: null,
+        activeNode: '',
+        epochMs: MAINNET_EPOCH_MS,
+        totalChainImportance: DEFAULT_TOTAL_IMPORTANCE,
+        latestHeight: 0,
+        latestBlockTsMs: Date.now(),
+
+        account: null,
+        harvests: [],
+        monthlyMap: new Map(),
+        isPartialResult: false,
+        hasEstimatedTime: false,
+
+        selectedYear: 'ALL',
+        selectedMonth: 'ALL',
+        historyScope: 'all',
+        sortKey: 'monthKey',
+        sortDir: 'desc',
+        historyVisibleCount: HISTORY_PAGE_SIZE,
+
+        nodePropsCache: new Map(),
+        blockCache: new Map(),
+        savedAddresses: [],
+        lastChartMonths: [],
+        hideBalance: false
+      };
+
+      var el = {};
+
+      // =======================================================================
+      // 安全な localStorage ラッパー（全アクセス try/catch 保護）
+      // =======================================================================
+      function safeStorageGet(key) {
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            return window.localStorage.getItem(key);
+          }
+        } catch (e) {
+          // サンドボックス等では無視
+        }
+        return null;
+      }
+
+      function safeStorageSet(key, value) {
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            window.localStorage.setItem(key, value);
+            return true;
+          }
+        } catch (e) {
+          // 容量超過等は無視
+        }
+        return false;
+      }
+
+      function safeStorageRemove(key) {
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            window.localStorage.removeItem(key);
+            return true;
+          }
+        } catch (e) {
+          // 無視
+        }
+        return false;
+      }
+
+      // =======================================================================
+      // ユーティリティ
+      // =======================================================================
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message, type) {
+        if (!el.toastContainer) return;
+        var toast = document.createElement('div');
+        toast.className = 'toast ' + (type || 'info');
+        toast.textContent = message;
+        el.toastContainer.appendChild(toast);
+        requestAnimationFrame(function () {
+          toast.classList.add('show');
+        });
+        setTimeout(function () {
+          toast.classList.remove('show');
+          setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 220);
+        }, 3000);
+      }
+
+      function showAlert(title, message, tips) {
+        var tipsHtml = '';
+        if (Array.isArray(tips) && tips.length > 0) {
+          tipsHtml = '<ul class="alert-tips">' + tips.map(function (t) {
+            return '<li>' + escapeHtml(t) + '</li>';
+          }).join('') + '</ul>';
+        }
+        el.alertContainer.innerHTML =
+          '<div class="alert-box error">' +
+            '<div class="alert-body">' +
+              '<p class="alert-title">' + escapeHtml(title) + '</p>' +
+              '<p class="alert-text">' + escapeHtml(message) + '</p>' +
+              tipsHtml +
+            '</div>' +
+            '<button type="button" id="close-alert-btn" style="border:none;background:transparent;color:inherit;cursor:pointer;font-size:0.9rem;padding:2px 4px;" title="閉じる">✕</button>' +
+          '</div>';
+        el.alertContainer.classList.remove('hidden');
+        var closeBtn = document.getElementById('close-alert-btn');
+        if (closeBtn) closeBtn.addEventListener('click', hideAlert);
+      }
+
+      function hideAlert() {
+        el.alertContainer.classList.add('hidden');
+        el.alertContainer.innerHTML = '';
+      }
+
+      function appendLog(message, level) {
+        var now = new Date();
+        var hh = String(now.getHours()).padStart(2, '0');
+        var mm = String(now.getMinutes()).padStart(2, '0');
+        var ss = String(now.getSeconds()).padStart(2, '0');
+        var row = document.createElement('div');
+        row.className = 'comm-log-entry' + (level ? ' ' + level : '');
+        row.innerHTML =
+          '<span class="comm-log-time">[' + hh + ':' + mm + ':' + ss + ']</span>' +
+          '<span>' + escapeHtml(message) + '</span>';
+        el.commLog.appendChild(row);
+        el.commLog.scrollTop = el.commLog.scrollHeight;
+      }
+
+      function clearLog() {
+        el.commLog.innerHTML = '';
+      }
+
+      function updateProgress(phase, percent, detail) {
+        el.progressPanel.classList.remove('hidden');
+        el.progressPhase.textContent = phase;
+        var p = Math.max(0, Math.min(100, Math.round(percent)));
+        el.progressPercent.textContent = p + '%';
+        el.progressFill.style.width = p + '%';
+        if (detail !== undefined) {
+          el.progressDetail.textContent = detail;
+        }
+      }
+
+      function setHeaderNodeStatus(text, status, fullUrl) {
+        el.headerNodeText.textContent = text;
+        el.headerNodeDot.className = 'status-dot' + (status ? ' ' + status : '');
+        if (fullUrl) {
+          el.settingsActiveNodeUrl.textContent = fullUrl;
+        }
+      }
+
+      function setScanningUI(scanning) {
+        state.isScanning = scanning;
+        el.searchBtn.disabled = scanning;
+        el.addressInput.disabled = scanning;
+        if (scanning) {
+          el.searchBtnSpinner.classList.remove('hidden');
+          el.searchBtnLabel.textContent = '中...';
+          el.progressPanel.classList.remove('hidden');
+        } else {
+          el.searchBtnSpinner.classList.add('hidden');
+          el.searchBtnLabel.textContent = '調査';
+          el.finishEarlyBtn.classList.add('hidden');
+          el.finishEarlyBtn.disabled = false;
+        }
+      }
+
+      function normalizeAddress(raw) {
+        return String(raw || '')
+          .replace(/[\s\u3000\-‐‑‒–—―−ー－]/g, '')
+          .toUpperCase();
+      }
+
+      function validateMainnetAddress(clean) {
+        if (!clean) {
+          return {
+            ok: false,
+            title: 'アドレスが入力されていません',
+            message: 'Symbolメインネットアドレスを入力して「調査」を押してください。',
+            tips: ['ハイフンあり・なし両対応（N始まり39文字）です。']
+          };
+        }
+        if (clean.charAt(0) === 'T') {
+          return {
+            ok: false,
+            title: 'テストネット用アドレスです',
+            message: '先頭が「T」のアドレスはテストネット用です。メインネット（「N」始まり）を入力してください。',
+            tips: ['ウォレットのメインネットアドレスをご確認ください。']
+          };
+        }
+        if (clean.charAt(0) !== 'N' || clean.length !== 39 || !/^N[A-Z2-7]{38}$/.test(clean)) {
+          return {
+            ok: false,
+            title: 'アドレスの形式が正しくありません',
+            message: 'Symbolメインネットアドレスは「N」から始まる39文字（英大文字A-Zと数字2-7）である必要があります。（現在: ' + clean.length + '文字）',
+            tips: ['コピー漏れや「0/O」「1/I」の誤入力がないかご確認ください。']
+          };
+        }
+        return { ok: true };
+      }
+
+      function formatHyphenAddress(clean) {
+        if (!clean || clean.length !== 39) return clean || '';
+        return [
+          clean.slice(0, 6), clean.slice(6, 12), clean.slice(12, 18),
+          clean.slice(18, 24), clean.slice(24, 30), clean.slice(30, 36),
+          clean.slice(36, 39)
+        ].join('-');
+      }
+
+      function shortenAddress(clean) {
+        if (!clean || clean.length < 12) return clean || '';
+        return clean.slice(0, 6) + '...' + clean.slice(-4);
+      }
+
+      function formatMicroXym(microBigInt, decimals, trimZero) {
+        var dec = decimals === undefined ? 6 : decimals;
+        var trim = trimZero === undefined ? true : trimZero;
+        var zero = BigInt(0);
+        var million = BigInt(1000000);
+        var neg = microBigInt < zero;
+        var abs = neg ? -microBigInt : microBigInt;
+
+        if (dec < 6) {
+          var num = Number(abs) / 1e6;
+          return (neg ? '-' : '') + formatNum(num, dec, trim ? 0 : dec);
+        }
+
+        var whole = abs / million;
+        var frac = (abs % million).toString().padStart(6, '0');
+        if (trim) frac = frac.replace(/0+$/, '');
+        var wholeStr = whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return (neg ? '-' : '') + wholeStr + (frac ? '.' + frac : '');
+      }
+
+      function formatNum(num, maxDec, minDec) {
+        if (!Number.isFinite(num)) return '0';
+        return num.toLocaleString('ja-JP', {
+          minimumFractionDigits: minDec || 0,
+          maximumFractionDigits: maxDec === undefined ? 2 : maxDec
+        });
+      }
+
+      /**
+       * UTCミリ秒タイムスタンプを JST (UTC+9) へ変換
+       */
+      function formatJst(timestampMs) {
+        var jstMs = timestampMs + (9 * 3600 * 1000);
+        var d = new Date(jstMs);
+        var y = String(d.getUTCFullYear());
+        var mo = String(d.getUTCMonth() + 1).padStart(2, '0');
+        var da = String(d.getUTCDate()).padStart(2, '0');
+        var hh = String(d.getUTCHours()).padStart(2, '0');
+        var mm = String(d.getUTCMinutes()).padStart(2, '0');
+        var ss = String(d.getUTCSeconds()).padStart(2, '0');
+        return {
+          year: y,
+          month: mo,
+          monthNum: d.getUTCMonth() + 1,
+          monthKey: y + '-' + mo,
+          monthLabel: y + '年' + mo + '月',
+          dateStr: y + '/' + mo + '/' + da,
+          timeStr: hh + ':' + mm + ':' + ss,
+          dateTimeStr: y + '/' + mo + '/' + da + ' ' + hh + ':' + mm
+        };
+      }
+
+      function getPrevMonthKey(monthKey) {
+        var parts = monthKey.split('-');
+        var y = parseInt(parts[0], 10);
+        var m = parseInt(parts[1], 10) - 1;
+        if (m < 1) {
+          m = 12;
+          y -= 1;
+        }
+        return y + '-' + String(m).padStart(2, '0');
+      }
+
+      function formatShortNodeName(url) {
+        return String(url || '')
+          .replace(/^https?:\/\//i, '')
+          .replace(/:\d+\/?$/, '')
+          .replace(/\/+$/, '');
+      }
+
+      function copyToClipboard(text) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) {
+            showToast('アドレスをコピーしました', 'success');
+            return;
+          }
+        } catch (e) {
+          // fallback
+        }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              showToast('アドレスをコピーしました', 'success');
+            }, function () {
+              showToast('コピーに失敗しました', 'error');
+            });
+            return;
+          }
+        } catch (e2) {
+          // ignore
+        }
+        showToast('コピーに失敗しました', 'error');
+      }
+
+      // =======================================================================
+      // ブロック日時キャッシュ & お気に入り・前回アドレス管理
+      // =======================================================================
+      function updateBlockCacheInfoUI() {
+        if (!el.blockCacheInfo) return;
+        el.blockCacheInfo.textContent = 'ブロック日時キャッシュ: ' + formatNum(state.blockCache.size, 0) + '件';
+      }
+
+      function loadBlockCacheFromStorage() {
+        state.blockCache.clear();
+        var raw = safeStorageGet(STORAGE_BLOCK_CACHE_KEY);
+        if (raw) {
+          try {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              Object.keys(parsed).forEach(function (h) {
+                var ts = Number(parsed[h]);
+                if (Number.isFinite(ts) && ts > 0) {
+                  state.blockCache.set(String(h), ts);
+                }
+              });
+            }
+          } catch (e) {
+            // ignore
+          }
+        }
+        updateBlockCacheInfoUI();
+      }
+
+      function saveBlockCacheToStorage() {
+        try {
+          var entries = Array.from(state.blockCache.entries());
+          if (entries.length > MAX_PERSISTED_BLOCKS) {
+            entries.sort(function (a, b) { return Number(b[0]) - Number(a[0]); });
+            entries = entries.slice(0, MAX_PERSISTED_BLOCKS);
+          }
+          var obj = {};
+          entries.forEach(function (pair) { obj[pair[0]] = pair[1]; });
+          safeStorageSet(STORAGE_BLOCK_CACHE_KEY, JSON.stringify(obj));
+        } catch (e) {
+          // ignore
+        }
+        updateBlockCacheInfoUI();
+      }
+
+      function clearBlockCache() {
+        state.blockCache.clear();
+        safeStorageRemove(STORAGE_BLOCK_CACHE_KEY);
+        updateBlockCacheInfoUI();
+        showToast('キャッシュをクリアしました', 'info');
+      }
+
+      function loadSavedAddresses() {
+        state.savedAddresses = [];
+        var raw = safeStorageGet(STORAGE_SAVED_KEY);
+        if (raw) {
+          try {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              state.savedAddresses = parsed.filter(function (item) {
+                return item && typeof item.address === 'string' && /^N[A-Z2-7]{38}$/.test(item.address);
+              });
+            }
+          } catch (e) {
+            state.savedAddresses = [];
+          }
+        }
+
+        var lastAddr = safeStorageGet(STORAGE_LAST_ADDR_KEY);
+        if (lastAddr) {
+          var clean = normalizeAddress(lastAddr);
+          if (/^N[A-Z2-7]{38}$/.test(clean)) {
+            el.addressInput.value = formatHyphenAddress(clean);
+          }
+        }
+
+        renderSavedChips();
+      }
+
+      function persistSavedAddresses() {
+        try {
+          safeStorageSet(STORAGE_SAVED_KEY, JSON.stringify(state.savedAddresses));
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      function isFavoriteAddress(cleanAddr) {
+        return Boolean(cleanAddr) && state.savedAddresses.some(function (s) { return s.address === cleanAddr; });
+      }
+
+      function syncFavoriteButton() {
+        var clean = normalizeAddress(el.addressInput.value);
+        if (isFavoriteAddress(clean)) {
+          el.favStarIcon.textContent = '★';
+          el.favToggleBtn.className = 'btn btn-fav-active fav-icon-btn';
+        } else {
+          el.favStarIcon.textContent = '☆';
+          el.favToggleBtn.className = 'btn btn-ghost fav-icon-btn';
+        }
+      }
+
+      function toggleFavoriteAddress(cleanAddr) {
+        var v = validateMainnetAddress(cleanAddr);
+        if (!v.ok) {
+          showToast('正しいメインネットアドレスを入力してください', 'warning');
+          return;
+        }
+        var idx = state.savedAddresses.findIndex(function (s) { return s.address === cleanAddr; });
+        if (idx >= 0) {
+          state.savedAddresses.splice(idx, 1);
+          persistSavedAddresses();
+          renderSavedChips();
+          syncFavoriteButton();
+          showToast('お気に入りから削除しました', 'info');
+        } else {
+          state.savedAddresses.unshift({
+            address: cleanAddr,
+            label: shortenAddress(cleanAddr),
+            savedAt: Date.now()
+          });
+          persistSavedAddresses();
+          renderSavedChips();
+          syncFavoriteButton();
+          showToast('お気に入りに保存しました', 'success');
+        }
+      }
+
+      function renderSavedChips() {
+        el.savedChipsRow.innerHTML = '';
+        if (state.savedAddresses.length === 0) {
+          el.savedChipsRow.classList.add('hidden');
+          return;
+        }
+        el.savedChipsRow.classList.remove('hidden');
+
+        state.savedAddresses.forEach(function (item) {
+          var chip = document.createElement('div');
+          chip.className = 'saved-chip';
+
+          var selBtn = document.createElement('button');
+          selBtn.type = 'button';
+          selBtn.className = 'saved-chip-select';
+          selBtn.title = formatHyphenAddress(item.address);
+          selBtn.innerHTML =
+            '<span style="color:#fbbf24;">★</span>' +
+            '<span class="mono">' + escapeHtml(item.label || shortenAddress(item.address)) + '</span>';
+
+          selBtn.addEventListener('click', function () {
+            if (state.isScanning) return;
+            el.addressInput.value = formatHyphenAddress(item.address);
+            updateClearBtn();
+            syncFavoriteButton();
+            runHarvestScan();
+          });
+
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'saved-chip-del';
+          delBtn.title = '削除';
+          delBtn.textContent = '×';
+          delBtn.addEventListener('click', function () {
+            state.savedAddresses = state.savedAddresses.filter(function (s) { return s.address !== item.address; });
+            persistSavedAddresses();
+            renderSavedChips();
+            syncFavoriteButton();
+          });
+
+          chip.appendChild(selBtn);
+          chip.appendChild(delBtn);
+          el.savedChipsRow.appendChild(chip);
+        });
+      }
+
+      // =======================================================================
+      // Symbol Mainnet ノード探索 & ネットワーク通信
+      // =======================================================================
+      function fetchJsonWithTimeout(url, timeoutMs, outerSignal) {
+        return new Promise(function (resolve, reject) {
+          if (outerSignal && outerSignal.aborted) {
+            var ab = new Error('キャンセルされました');
+            ab.name = 'AbortError';
+            reject(ab);
+            return;
+          }
+
+          var localCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          var settled = false;
+          var timer = setTimeout(function () {
+            if (!settled) {
+              settled = true;
+              if (localCtrl) localCtrl.abort();
+              var to = new Error('タイムアウト (' + timeoutMs + 'ms)');
+              to.name = 'TimeoutError';
+              reject(to);
+            }
+          }, timeoutMs);
+
+          var onOuterAbort = function () {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              if (localCtrl) localCtrl.abort();
+              var ab2 = new Error('キャンセルされました');
+              ab2.name = 'AbortError';
+              reject(ab2);
+            }
+          };
+
+          if (outerSignal) outerSignal.addEventListener('abort', onOuterAbort, { once: true });
+
+          var opts = {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' },
+            mode: 'cors',
+            cache: 'no-store'
+          };
+          if (localCtrl) opts.signal = localCtrl.signal;
+
+          fetch(url, opts).then(function (res) {
+            if (settled) return;
+            if (!res.ok) {
+              var err = new Error('HTTP ' + res.status);
+              err.status = res.status;
+              throw err;
+            }
+            return res.json();
+          }).then(function (data) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            if (outerSignal) outerSignal.removeEventListener('abort', onOuterAbort);
+            resolve(data);
+          }).catch(function (err) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            if (outerSignal) outerSignal.removeEventListener('abort', onOuterAbort);
+            reject(err);
+          });
+        });
+      }
+
+      function firstFulfilled(promises) {
+        return new Promise(function (resolve, reject) {
+          if (!promises || promises.length === 0) {
+            reject(new Error('候補ノードがありません'));
+            return;
+          }
+          var remaining = promises.length;
+          var errors = [];
+          var done = false;
+
+          promises.forEach(function (p, i) {
+            Promise.resolve(p).then(function (val) {
+              if (!done) {
+                done = true;
+                resolve(val);
+              }
+            }).catch(function (err) {
+              errors[i] = err;
+              remaining -= 1;
+              if (remaining === 0 && !done) {
+                reject(errors[0] || new Error('すべてのノードへの接続に失敗しました'));
+              }
+            });
+          });
+        });
+      }
+
+      function normalizeNodeUrl(raw) {
+        var u = String(raw || '').trim().replace(/\/+$/, '');
+        if (!u) return '';
+        if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+        return u;
+      }
+
+      async function probeSingleNode(nodeUrl, timeoutMs, signal) {
+        var cleanUrl = normalizeNodeUrl(nodeUrl);
+        var t0 = performance.now();
+        var info = await fetchJsonWithTimeout(cleanUrl + '/chain/info', timeoutMs || 4000, signal);
+        var heightNum = Number(info && info.height);
+        if (!Number.isFinite(heightNum) || heightNum <= 0) {
+          throw new Error('無効な /chain/info 応答');
+        }
+        return {
+          url: cleanUrl,
+          height: heightNum,
+          latencyMs: Math.round(performance.now() - t0)
+        };
+      }
+
+      async function fetchDynamicNodes(signal) {
+        try {
+          var list = await fetchJsonWithTimeout(SYMBOL_SERVICES_NODES_URL, 3200, signal);
+          if (!Array.isArray(list)) return [];
+          var urls = [];
+          list.forEach(function (n) {
+            if (!n) return;
+            var apiUrl = '';
+            if (n.apiStatus && n.apiStatus.restGatewayUrl && /^https:\/\//i.test(n.apiStatus.restGatewayUrl)) {
+              apiUrl = normalizeNodeUrl(n.apiStatus.restGatewayUrl);
+            } else if (n.host && typeof n.host === 'string') {
+              apiUrl = 'https://' + n.host.trim() + ':3001';
+            }
+            if (apiUrl && urls.indexOf(apiUrl) === -1) urls.push(apiUrl);
+          });
+          return urls;
+        } catch (e) {
+          return [];
+        }
+      }
+
+      async function findFastestLiveNode(signal, logFn) {
+        var log = logFn || function () {};
+        log('HTTPSメインネットノードを並列探索中…');
+
+        var builtinPromises = BUILTIN_NODES.map(function (u) {
+          return probeSingleNode(u, 4000, signal);
+        });
+
+        var dynamicRace = fetchDynamicNodes(signal).then(function (dynUrls) {
+          var unique = dynUrls.filter(function (u) { return BUILTIN_NODES.indexOf(u) === -1; }).slice(0, 10);
+          if (unique.length === 0) throw new Error('動的候補なし');
+          return firstFulfilled(unique.map(function (u) { return probeSingleNode(u, 4000, signal); }));
+        });
+
+        var winner = await firstFulfilled(builtinPromises.concat([dynamicRace]));
+        log('ノード確定: ' + formatShortNodeName(winner.url) + ' (' + winner.latencyMs + 'ms / #' + formatNum(winner.height, 0) + ')', 'ok');
+        return winner;
+      }
+
+      async function fetchNetworkProperties(nodeUrl, signal) {
+        if (state.nodePropsCache.has(nodeUrl)) return state.nodePropsCache.get(nodeUrl);
+        var result = {
+          epochMs: MAINNET_EPOCH_MS,
+          totalChainImportance: DEFAULT_TOTAL_IMPORTANCE
+        };
+        try {
+          var props = await fetchJsonWithTimeout(nodeUrl + '/network/properties', 5500, signal);
+          if (props && props.network && props.network.epochAdjustment) {
+            var sec = parseInt(String(props.network.epochAdjustment).replace(/[^0-9]/g, ''), 10);
+            if (Number.isFinite(sec) && sec > 1000000000) result.epochMs = sec * 1000;
+          }
+          if (props && props.chain && props.chain.totalChainImportance) {
+            var imp = Number(String(props.chain.totalChainImportance).replace(/[^0-9]/g, ''));
+            if (Number.isFinite(imp) && imp > 0) result.totalChainImportance = imp;
+          }
+        } catch (e) {
+          // フォールバック定数使用
+        }
+        state.nodePropsCache.set(nodeUrl, result);
+        return result;
+      }
+
+      async function runNodeConnectionTest(isAuto) {
+        el.nodeTestResult.classList.remove('hidden', 'ok', 'ng');
+        el.nodeTestResult.textContent = isAuto ? '生存HTTPSノードを並列探索中…' : '指定ノードへ接続テスト中…';
+        el.testNodeBtn.disabled = true;
+        el.autoTestBtn.disabled = true;
+
+        try {
+          var res = isAuto
+            ? await findFastestLiveNode(null, null)
+            : await probeSingleNode(normalizeNodeUrl(el.customNodeUrl.value), 5500, null);
+
+          state.activeNode = res.url;
+          state.latestHeight = res.height;
+          setHeaderNodeStatus(formatShortNodeName(res.url), 'online', res.url);
+
+          el.nodeTestResult.classList.add('ok');
+          el.nodeTestResult.textContent = '接続成功: ' + res.url + ' (' + res.latencyMs + 'ms / #' + formatNum(res.height, 0) + ')';
+        } catch (err) {
+          setHeaderNodeStatus('接続失敗', 'error');
+          el.nodeTestResult.classList.add('ng');
+          el.nodeTestResult.textContent = '接続失敗: ' + (err && err.message ? err.message : '応答なし');
+        } finally {
+          el.testNodeBtn.disabled = false;
+          el.autoTestBtn.disabled = false;
+        }
+      }
+
+      // =======================================================================
+      // メイン処理：ハーベスト調査スキャン
+      // =======================================================================
+      async function runHarvestScan() {
+        if (state.isScanning) return;
+
+        hideAlert();
+        var cleanAddr = normalizeAddress(el.addressInput.value);
+        var check = validateMainnetAddress(cleanAddr);
+        if (!check.ok) {
+          showAlert(check.title, check.message, check.tips);
+          el.addressInput.focus();
+          return;
+        }
+
+        el.addressInput.value = formatHyphenAddress(cleanAddr);
+        updateClearBtn();
+        syncFavoriteButton();
+        safeStorageSet(STORAGE_LAST_ADDR_KEY, cleanAddr);
+
+        state.finishEarlyRequested = false;
+        state.abortController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var signal = state.abortController ? state.abortController.signal : null;
+
+        clearLog();
+        setScanningUI(true);
+        setHeaderNodeStatus('接続中...', 'loading');
+        updateProgress('生存ノードを検索中…', 5, 'HTTPSメインネットノードを確認しています');
+
+        try {
+          // 1. 生存ノード確定
+          var nodeResult;
+          if (el.nodeModeSelect.value === 'manual') {
+            var manualUrl = normalizeNodeUrl(el.customNodeUrl.value);
+            if (!manualUrl) throw new Error('ノードURLが未入力です。「ノード設定」から指定してください。');
+            appendLog('指定ノード接続中: ' + manualUrl);
+            nodeResult = await probeSingleNode(manualUrl, 6000, signal);
+            appendLog('接続成功: ' + formatShortNodeName(nodeResult.url) + ' (' + nodeResult.latencyMs + 'ms)', 'ok');
+          } else {
+            nodeResult = await findFastestLiveNode(signal, appendLog);
+          }
+
+          var nodeUrl = nodeResult.url;
+          state.activeNode = nodeUrl;
+          state.latestHeight = nodeResult.height;
+          state.latestBlockTsMs = Date.now();
+          setHeaderNodeStatus(formatShortNodeName(nodeUrl), 'online', nodeUrl);
+
+          // 2. アカウント情報＆ネットワーク設定取得
+          updateProgress('アカウント情報取得中…', 15, '残高・インポータンス・HEXアドレスを取得');
+          var pair = await Promise.all([
+            fetchNetworkProperties(nodeUrl, signal),
+            fetchJsonWithTimeout(nodeUrl + '/accounts/' + cleanAddr, 10000, signal)
+          ]);
+          var netProps = pair[0];
+          var accRes = pair[1];
+
+          state.epochMs = netProps.epochMs;
+          state.totalChainImportance = netProps.totalChainImportance;
+
+          if (!accRes || !accRes.account || !accRes.account.address) {
+            throw new Error('アカウント情報の取得に失敗しました。');
+          }
+
+          var acc = accRes.account;
+          var hexAddress = String(acc.address).toUpperCase();
+
+          var balanceMicro = BigInt(0);
+          if (Array.isArray(acc.mosaics)) {
+            acc.mosaics.forEach(function (m) {
+              if (m && String(m.id || '').toUpperCase() === XYM_MOSAIC_ID) {
+                balanceMicro += BigInt(String(m.amount || '0'));
+              }
+            });
+          }
+
+          var impRaw = Number(acc.importance || 0);
+          var importancePct = state.totalChainImportance > 0
+            ? (impRaw / state.totalChainImportance) * 100
+            : 0;
+
+          var spk = acc.supplementalPublicKeys || {};
+          var isHarvestingConfigured = Boolean(spk.linked && spk.linked.publicKey);
+
+          var accountInfo = {
+            rawAddress: cleanAddr,
+            formattedAddress: formatHyphenAddress(cleanAddr),
+            hexAddress: hexAddress,
+            balanceMicro: balanceMicro,
+            importancePct: importancePct,
+            isHarvestingConfigured: isHarvestingConfigured
+          };
+
+          appendLog('残高: ' + formatMicroXym(balanceMicro, 2, false) + ' XYM / Imp: ' + importancePct.toFixed(5) + '%', 'ok');
+
+          // 3. ハーベスト報酬レシート（type=8515）ページング取得
+          var maxPages = parseInt(el.maxPagesSelect.value, 10);
+          if (!Number.isFinite(maxPages)) maxPages = 20;
+
+          var harvestByBlock = new Map();
+          var page = 1;
+          var isPartial = false;
+          el.finishEarlyBtn.classList.remove('hidden');
+
+          while (true) {
+            if (signal && signal.aborted) {
+              var abErr = new Error('キャンセルされました');
+              abErr.name = 'AbortError';
+              throw abErr;
+            }
+            if (state.finishEarlyRequested) {
+              isPartial = true;
+              appendLog('途中集計へ移行します（' + (page - 1) + 'ページ取得済）', 'warn');
+              break;
+            }
+
+            var pageProg = maxPages > 0
+              ? 18 + Math.min(42, (page / maxPages) * 42)
+              : 18 + Math.min(42, page * 2.5);
+
+            updateProgress(
+              '履歴 ' + page + 'ページ目取得中…',
+              pageProg,
+              '検出ハーベスト: ' + harvestByBlock.size + '回'
+            );
+
+            var stUrl = nodeUrl + '/statements/transaction?targetAddress=' + encodeURIComponent(cleanAddr) +
+              '&receiptType=' + HARVEST_RECEIPT_TYPE +
+              '&pageSize=100&pageNumber=' + page + '&order=desc';
+
+            var stRes = await fetchJsonWithTimeout(stUrl, 12000, signal);
+            var list = (stRes && Array.isArray(stRes.data)) ? stRes.data : [];
+
+            if (list.length === 0) {
+              appendLog('全履歴ページ取得完了', 'ok');
+              break;
+            }
+
+            list.forEach(function (entry) {
+              var st = entry && entry.statement;
+              if (!st || !Array.isArray(st.receipts)) return;
+              var hStr = String(st.height || '');
+              if (!hStr) return;
+
+              var blockSum = BigInt(0);
+              st.receipts.forEach(function (r) {
+                if (!r || Number(r.type) !== HARVEST_RECEIPT_TYPE) return;
+                var rMosaic = String(r.mosaicId || '').toUpperCase();
+                if (rMosaic && rMosaic !== XYM_MOSAIC_ID) return;
+                var rTarget = String(r.targetAddress || '').toUpperCase();
+                if (rTarget !== hexAddress && rTarget !== cleanAddr) return;
+                try {
+                  blockSum += BigInt(String(r.amount || '0'));
+                } catch (e) {
+                  // ignore
+                }
+              });
+
+              if (blockSum > BigInt(0)) {
+                var existing = harvestByBlock.get(hStr);
+                var metaTsMs = null;
+                if (entry.meta && entry.meta.timestamp !== undefined && entry.meta.timestamp !== null) {
+                  var rawTs = Number(entry.meta.timestamp);
+                  if (Number.isFinite(rawTs) && rawTs >= 0) metaTsMs = state.epochMs + rawTs;
+                }
+                if (existing) {
+                  existing.amountMicro += blockSum;
+                  if (existing.metaTimestampMs === null && metaTsMs !== null) existing.metaTimestampMs = metaTsMs;
+                } else {
+                  harvestByBlock.set(hStr, { amountMicro: blockSum, metaTimestampMs: metaTsMs });
+                }
+              }
+            });
+
+            appendLog(page + 'P完了（累計 ' + harvestByBlock.size + '回）');
+
+            if (list.length < 100) break;
+            if (maxPages > 0 && page >= maxPages) {
+              isPartial = true;
+              appendLog('ページ上限(' + maxPages + 'P)到達。「ノード設定」で全件取得へ変更可', 'warn');
+              break;
+            }
+            page += 1;
+          }
+
+          // 4. ブロック日時解決（キャッシュ優先 + 並列5制御）
+          var blockHeights = Array.from(harvestByBlock.keys());
+          var missingHeights = [];
+          var cacheHits = 0;
+
+          blockHeights.forEach(function (hStr) {
+            if (state.blockCache.has(hStr)) cacheHits += 1;
+            else missingHeights.push(hStr);
+          });
+
+          var resolvedCount = 0;
+          if (missingHeights.length > 0) {
+            appendLog('ブロック日時取得: API ' + missingHeights.length + '件 / キャッシュ ' + cacheHits + '件');
+            var queueIndex = 0;
+            var workerCount = Math.min(BLOCK_CONCURRENCY, missingHeights.length);
+
+            var worker = async function () {
+              while (queueIndex < missingHeights.length) {
+                if (signal && signal.aborted) return;
+                if (state.finishEarlyRequested && resolvedCount > 0) return;
+
+                var idx = queueIndex;
+                queueIndex += 1;
+                var hStr = missingHeights[idx];
+
+                try {
+                  var blkRes = await fetchJsonWithTimeout(nodeUrl + '/blocks/' + hStr, 9000, signal);
+                  var blk = blkRes && blkRes.block;
+                  if (blk && blk.timestamp !== undefined && blk.timestamp !== null) {
+                    var tsMs = state.epochMs + Number(blk.timestamp);
+                    if (Number.isFinite(tsMs) && tsMs > 0) {
+                      state.blockCache.set(hStr, tsMs);
+                    }
+                  }
+                } catch (err) {
+                  if (err && err.name === 'AbortError') return;
+                }
+
+                resolvedCount += 1;
+                var pct = 62 + Math.round((resolvedCount / missingHeights.length) * 34);
+                updateProgress(
+                  '日時解決中… (' + resolvedCount + '/' + missingHeights.length + ')',
+                  pct,
+                  'キャッシュ ' + cacheHits + '件 + API ' + resolvedCount + '件'
+                );
+              }
+            };
+
+            var workers = [];
+            for (var w = 0; w < workerCount; w++) workers.push(worker());
+            await Promise.all(workers);
+
+            if (signal && signal.aborted) {
+              var abErr2 = new Error('キャンセルされました');
+              abErr2.name = 'AbortError';
+              throw abErr2;
+            }
+            saveBlockCacheToStorage();
+          }
+
+          // 5. 欠損ブロック近似補完 & JST月別集計
+          updateProgress('集計中…', 98, '月別データとグラフを作成しています');
+
+          var knownAnchors = [];
+          blockHeights.forEach(function (hStr) {
+            if (state.blockCache.has(hStr)) {
+              knownAnchors.push({ h: Number(hStr), ts: state.blockCache.get(hStr) });
+            } else {
+              var ent = harvestByBlock.get(hStr);
+              if (ent && ent.metaTimestampMs !== null) {
+                state.blockCache.set(hStr, ent.metaTimestampMs);
+                knownAnchors.push({ h: Number(hStr), ts: ent.metaTimestampMs });
+              }
+            }
+          });
+          if (state.latestHeight > 0) knownAnchors.push({ h: state.latestHeight, ts: state.latestBlockTsMs });
+          knownAnchors.sort(function (a, b) { return a.h - b.h; });
+
+          function estimateTimestampMs(heightNum) {
+            if (knownAnchors.length === 0) return state.epochMs + heightNum * BLOCK_TIME_ESTIMATE_MS;
+            var prev = null;
+            var next = null;
+            for (var i = 0; i < knownAnchors.length; i++) {
+              if (knownAnchors[i].h <= heightNum) prev = knownAnchors[i];
+              else { next = knownAnchors[i]; break; }
+            }
+            if (prev && next && next.h > prev.h) {
+              return Math.round(prev.ts + ((heightNum - prev.h) / (next.h - prev.h)) * (next.ts - prev.ts));
+            }
+            var ref = prev || next;
+            return Math.round(ref.ts + (heightNum - ref.h) * BLOCK_TIME_ESTIMATE_MS);
+          }
+
+          var hasEstimated = false;
+          var harvestList = [];
+
+          blockHeights.forEach(function (hStr) {
+            var info = harvestByBlock.get(hStr);
+            var hNum = Number(hStr);
+            var tsMs = state.blockCache.get(hStr);
+            var estimated = false;
+
+            if (!Number.isFinite(tsMs) || tsMs <= 0) {
+              tsMs = estimateTimestampMs(hNum);
+              estimated = true;
+              hasEstimated = true;
+            }
+
+            var jst = formatJst(tsMs);
+            harvestList.push({
+              height: hStr,
+              heightNum: hNum,
+              amountMicro: info.amountMicro,
+              amountXym: Number(info.amountMicro) / 1e6,
+              timestampMs: tsMs,
+              estimated: estimated,
+              jstDateTime: jst.dateTimeStr,
+              jstDate: jst.dateStr,
+              jstTime: jst.timeStr,
+              monthKey: jst.monthKey,
+              monthLabel: jst.monthLabel,
+              monthNum: jst.monthNum,
+              year: jst.year
+            });
+          });
+
+          harvestList.sort(function (a, b) { return b.heightNum - a.heightNum; });
+
+          state.account = accountInfo;
+          state.harvests = harvestList;
+          state.isPartialResult = isPartial;
+          state.hasEstimatedTime = hasEstimated;
+          buildMonthlyAggregation();
+
+          // 初期表示：最新年＆最新月を自動選択してすぐ月別とグラフが見やすい状態にする
+          if (harvestList.length > 0) {
+            var newest = harvestList[0];
+            state.selectedYear = newest.year;
+            state.selectedMonth = newest.monthKey;
+            state.historyScope = 'month';
+          } else {
+            state.selectedYear = 'ALL';
+            state.selectedMonth = 'ALL';
+            state.historyScope = 'all';
+          }
+          state.historyVisibleCount = HISTORY_PAGE_SIZE;
+
+          updateProgress('完了', 100, 'ハーベスト ' + formatNum(harvestList.length, 0) + '回を集計しました');
+          renderDashboard();
+          showToast('集計完了（全' + formatNum(harvestList.length, 0) + '回）', 'success');
+
+          setTimeout(function () {
+            if (!state.isScanning) el.progressPanel.classList.add('hidden');
+          }, 900);
+
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            appendLog('キャンセルしました', 'warn');
+            showToast('調査をキャンセルしました', 'warning');
+            el.progressPanel.classList.add('hidden');
+          } else {
+            var status = err && err.status;
+            var msg = (err && err.message) ? err.message : '通信エラー';
+            appendLog('エラー: ' + msg, 'err');
+            setHeaderNodeStatus('エラー', 'error');
+
+            if (status === 404) {
+              showAlert(
+                'アカウントが見つかりません (404)',
+                '未利用のアドレスか、入力に誤りがある可能性があります。',
+                ['メインネットアドレス（N始まり39文字）かご確認ください。']
+              );
+            } else {
+              showAlert(
+                'Symbolノード通信エラー',
+                '詳細: ' + msg,
+                [
+                  'もう一度「調査」を押すか、右上の「ノード設定」で接続テストをお試しください。',
+                  '別ノードの手動URL指定でも回避できる場合があります。'
+                ]
+              );
+            }
+          }
+        } finally {
+          state.abortController = null;
+          setScanningUI(false);
+        }
+      }
+
+      // =======================================================================
+      // 月別集計（平均・最高は一切持たない）
+      // =======================================================================
+      function buildMonthlyAggregation() {
+        var map = new Map();
+
+        state.harvests.forEach(function (h) {
+          var rec = map.get(h.monthKey);
+          if (!rec) {
+            rec = {
+              monthKey: h.monthKey,
+              label: h.monthLabel,
+              monthNum: h.monthNum,
+              year: h.year,
+              count: 0,
+              totalMicro: BigInt(0),
+              totalXym: 0,
+              momCount: null,
+              momXym: null
+            };
+            map.set(h.monthKey, rec);
+          }
+          rec.count += 1;
+          rec.totalMicro += h.amountMicro;
+        });
+
+        map.forEach(function (rec) {
+          rec.totalXym = Number(rec.totalMicro) / 1e6;
+        });
+
+        map.forEach(function (rec) {
+          var prevRec = map.get(getPrevMonthKey(rec.monthKey));
+          if (prevRec) {
+            rec.momCount = rec.count - prevRec.count;
+            rec.momXym = rec.totalXym - prevRec.totalXym;
+          } else {
+            rec.momCount = null;
+            rec.momXym = null;
+          }
+        });
+
+        state.monthlyMap = map;
+      }
+
+      function getFilteredMonthsAsc() {
+        var arr = Array.from(state.monthlyMap.values());
+        if (state.selectedYear !== 'ALL') {
+          arr = arr.filter(function (m) { return m.year === state.selectedYear; });
+        }
+        arr.sort(function (a, b) { return a.monthKey.localeCompare(b.monthKey); });
+        return arr;
+      }
+
+      // =======================================================================
+      // ダッシュボード全体描画
+      // =======================================================================
+      function renderBalanceDisplay() {
+        if (!el.kpiBalance || !el.toggleBalanceBtn) return;
+
+        var eyeOpenSvg =
+          '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>' +
+            '<circle cx="12" cy="12" r="3"></circle>' +
+          '</svg>';
+
+        var eyeOffSvg =
+          '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94"></path>' +
+            '<path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a21.74 21.74 0 0 1-2.16 3.19"></path>' +
+            '<line x1="1" y1="1" x2="23" y2="23"></line>' +
+          '</svg>';
+
+        if (state.hideBalance) {
+          el.kpiBalance.textContent = '••••••';
+          el.kpiBalance.classList.add('balance-masked');
+          el.toggleBalanceBtn.classList.add('is-hidden');
+          el.toggleBalanceBtn.setAttribute('aria-pressed', 'true');
+          el.toggleBalanceIcon.innerHTML = eyeOpenSvg;
+          el.toggleBalanceLabel.textContent = '表示';
+        } else {
+          el.kpiBalance.textContent = state.account
+            ? formatMicroXym(state.account.balanceMicro, 2, false)
+            : '0';
+          el.kpiBalance.classList.remove('balance-masked');
+          el.toggleBalanceBtn.classList.remove('is-hidden');
+          el.toggleBalanceBtn.setAttribute('aria-pressed', 'false');
+          el.toggleBalanceIcon.innerHTML = eyeOffSvg;
+          el.toggleBalanceLabel.textContent = '非表示';
+        }
+      }
+
+      function renderDashboard() {
+        if (!state.account) return;
+
+        el.landingSection.classList.add('hidden');
+        el.dashboardRoot.classList.remove('hidden');
+
+        var acc = state.account;
+        el.dispAddressShort.textContent = shortenAddress(acc.rawAddress);
+
+        if (acc.isHarvestingConfigured) {
+          el.badgeHarvestLink.className = 'pill-badge active';
+          el.badgeHarvestLink.textContent = '● 委任リンク済';
+        } else {
+          el.badgeHarvestLink.className = 'pill-badge inactive';
+          el.badgeHarvestLink.textContent = '○ 委任未リンク';
+        }
+
+        el.badgePartial.classList.toggle('hidden', !state.isPartialResult);
+        el.badgeEstimatedNote.classList.toggle('hidden', !state.hasEstimatedTime);
+
+        // 全体サマリーKPI（2×2グリッド・4枚のみ）
+        var totalCount = state.harvests.length;
+        var totalMicro = BigInt(0);
+        state.harvests.forEach(function (h) { totalMicro += h.amountMicro; });
+
+        el.kpiCount.textContent = formatNum(totalCount, 0);
+        el.kpiTotalXym.textContent = formatMicroXym(totalMicro, 2, false);
+        el.kpiMonthsCount.textContent = '対象: ' + formatNum(state.monthlyMap.size, 0) + 'ヶ月';
+        renderBalanceDisplay();
+        el.kpiImportance.textContent = 'Imp: ' + acc.importancePct.toFixed(5) + '%';
+
+        if (totalCount > 0) {
+          var newest = state.harvests[0];
+          var oldest = state.harvests[totalCount - 1];
+          el.kpiPeriod.textContent = oldest.jstDate.slice(2) + '〜' + newest.jstDate.slice(2);
+          el.kpiLatestDate.textContent = newest.jstDate;
+          el.kpiLatestTime.textContent = newest.jstTime + ' JST' + (newest.estimated ? '(近似)' : '');
+
+          el.zeroHarvestNotice.classList.add('hidden');
+          el.monthlyAnalyticsSection.classList.remove('hidden');
+          el.monthlyTableSection.classList.remove('hidden');
+          el.historySection.classList.remove('hidden');
+
+          renderYearTabs();
+          renderMonthNavigator();
+          renderSelectedMonthCard();
+          renderMonthlyChart();
+          renderMonthlyTable();
+          renderHistoryTable();
+        } else {
+          el.kpiPeriod.textContent = '履歴なし';
+          el.kpiLatestDate.textContent = '-';
+          el.kpiLatestTime.textContent = '履歴なし';
+
+          el.zeroHarvestNotice.classList.remove('hidden');
+          el.monthlyAnalyticsSection.classList.add('hidden');
+          el.monthlyTableSection.classList.add('hidden');
+          el.historySection.classList.add('hidden');
+        }
+      }
+
+      // =======================================================================
+      // Row 1: 年フィルター（1行横スクロール）
+      // =======================================================================
+      function renderYearTabs() {
+        var yearsSet = new Set();
+        state.monthlyMap.forEach(function (m) { yearsSet.add(m.year); });
+        var years = Array.from(yearsSet).sort(function (a, b) { return b.localeCompare(a); });
+
+        el.yearTabs.innerHTML = '';
+
+        var makeTab = function (val, text) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'year-tab' + (state.selectedYear === val ? ' active' : '');
+          btn.textContent = text;
+          btn.addEventListener('click', function () {
+            state.selectedYear = val;
+            var monthsInYear = getFilteredMonthsAsc();
+            if (state.selectedMonth !== 'ALL' && val !== 'ALL' && state.selectedMonth.slice(0, 4) !== val) {
+              // 別年へ切り替えたときはその年の最新月を自動選択
+              state.selectedMonth = monthsInYear.length > 0 ? monthsInYear[monthsInYear.length - 1].monthKey : 'ALL';
+            }
+            renderYearTabs();
+            renderMonthNavigator();
+            renderSelectedMonthCard();
+            renderMonthlyChart();
+            renderMonthlyTable();
+            renderHistoryTable();
+          });
+          return btn;
+        };
+
+        el.yearTabs.appendChild(makeTab('ALL', 'すべて'));
+        years.forEach(function (y) {
+          el.yearTabs.appendChild(makeTab(y, y + '年'));
+        });
+      }
+
+      // =======================================================================
+      // Row 2: 月セレクター統合バー [ ◀ ] + <select> + [ ▶ ]
+      // =======================================================================
+      function renderMonthNavigator() {
+        var monthsAsc = getFilteredMonthsAsc();
+        var monthsDesc = monthsAsc.slice().reverse();
+
+        // ドロップダウン選択肢
+        el.monthSelect.innerHTML = '';
+        var sumCount = 0;
+        var sumMicro = BigInt(0);
+        monthsAsc.forEach(function (m) {
+          sumCount += m.count;
+          sumMicro += m.totalMicro;
+        });
+
+        var optAll = document.createElement('option');
+        optAll.value = 'ALL';
+        optAll.textContent = (state.selectedYear === 'ALL' ? '全期間合計' : state.selectedYear + '年合計') +
+          ' (' + formatNum(sumCount, 0) + '回 / ' + formatMicroXym(sumMicro, 2, false) + ' XYM)';
+        el.monthSelect.appendChild(optAll);
+
+        monthsDesc.forEach(function (m) {
+          var opt = document.createElement('option');
+          opt.value = m.monthKey;
+          opt.textContent = m.label + ' (' + formatNum(m.count, 0) + '回 / ' + formatMicroXym(m.totalMicro, 2, false) + ' XYM)';
+          el.monthSelect.appendChild(opt);
+        });
+
+        // 存在しない月になっていた場合は安全に ALL へ戻す
+        if (state.selectedMonth !== 'ALL' && !monthsAsc.some(function (m) { return m.monthKey === state.selectedMonth; })) {
+          state.selectedMonth = 'ALL';
+        }
+        el.monthSelect.value = state.selectedMonth;
+
+        // ◀ (前の月 / 古い月) ・ ▶ (次の月 / 新しい月) の活性状態
+        if (monthsAsc.length === 0) {
+          el.prevMonthBtn.disabled = true;
+          el.nextMonthBtn.disabled = true;
+        } else if (state.selectedMonth === 'ALL') {
+          el.prevMonthBtn.disabled = false; // ◀で最新月へ入る
+          el.nextMonthBtn.disabled = true;
+        } else {
+          var idx = monthsAsc.findIndex(function (m) { return m.monthKey === state.selectedMonth; });
+          el.prevMonthBtn.disabled = idx <= 0;
+          el.nextMonthBtn.disabled = idx < 0 || idx >= monthsAsc.length - 1;
+        }
+      }
+
+      function stepMonth(delta) {
+        var monthsAsc = getFilteredMonthsAsc();
+        if (monthsAsc.length === 0) return;
+
+        if (state.selectedMonth === 'ALL') {
+          if (delta < 0) {
+            selectMonth(monthsAsc[monthsAsc.length - 1].monthKey);
+          }
+          return;
+        }
+        var idx = monthsAsc.findIndex(function (m) { return m.monthKey === state.selectedMonth; });
+        var nextIdx = idx + delta;
+        if (nextIdx >= 0 && nextIdx < monthsAsc.length) {
+          selectMonth(monthsAsc[nextIdx].monthKey);
+        }
+      }
+
+      function selectMonth(monthKey) {
+        state.selectedMonth = monthKey || 'ALL';
+        state.historyScope = state.selectedMonth === 'ALL' ? 'all' : 'month';
+        state.historyVisibleCount = HISTORY_PAGE_SIZE;
+
+        renderMonthNavigator();
+        renderSelectedMonthCard();
+        renderMonthlyChart();
+        renderMonthlyTable();
+        renderHistoryTable();
+      }
+
+      // =======================================================================
+      // Row 3: 選択月ハイライトカード（回数＆取得XYM数の2列固定）
+      // =======================================================================
+      function formatCompactMomPill(diffVal, unit, decimals) {
+        if (diffVal === null || diffVal === undefined) {
+          return '<span class="mom-pill flat">前月データなし</span>';
+        }
+        var sign = diffVal > 0 ? '+' : '';
+        var cls = diffVal > 0 ? 'up' : (diffVal < 0 ? 'down' : 'flat');
+        var arrow = diffVal > 0 ? '▲ ' : (diffVal < 0 ? '▼ ' : '― ');
+        var valStr = decimals > 0 ? formatNum(diffVal, decimals, decimals) : formatNum(diffVal, 0);
+        return '<span class="mom-pill ' + cls + '">' + arrow + sign + valStr + unit + '</span>';
+      }
+
+      function renderSelectedMonthCard() {
+        if (state.selectedMonth !== 'ALL' && state.monthlyMap.has(state.selectedMonth)) {
+          var m = state.monthlyMap.get(state.selectedMonth);
+          var prevKey = getPrevMonthKey(m.monthKey);
+          var prevRec = state.monthlyMap.get(prevKey);
+
+          el.smTitle.textContent = m.label;
+          el.smCompareLabel.textContent = prevRec ? '前月(' + prevRec.monthNum + '月)比' : '前月比なし';
+          el.smCount.textContent = formatNum(m.count, 0);
+          el.smXym.textContent = formatMicroXym(m.totalMicro, 2, false);
+          el.smCountMom.innerHTML = formatCompactMomPill(m.momCount, '回', 0);
+          el.smXymMom.innerHTML = formatCompactMomPill(m.momXym, '', 2);
+        } else {
+          var months = getFilteredMonthsAsc();
+          var sumCount = 0;
+          var sumMicro = BigInt(0);
+          months.forEach(function (m) {
+            sumCount += m.count;
+            sumMicro += m.totalMicro;
+          });
+          el.smTitle.textContent = state.selectedYear === 'ALL' ? '全期間合計' : state.selectedYear + '年合計';
+          el.smCompareLabel.textContent = months.length + 'ヶ月分';
+          el.smCount.textContent = formatNum(sumCount, 0);
+          el.smXym.textContent = formatMicroXym(sumMicro, 2, false);
+          el.smCountMom.innerHTML = '<span class="mom-pill flat">月選択で前月比</span>';
+          el.smXymMom.innerHTML = '<span class="mom-pill flat">月選択で前月比</span>';
+        }
+      }
+
+      // =======================================================================
+      // Row 4: 自前SVG複合グラフ（棒: 取得XYM左軸 / 発光折れ線: 回数右軸）
+      // =======================================================================
+      function renderMonthlyChart() {
+        var months = getFilteredMonthsAsc();
+        state.lastChartMonths = months;
+        var svg = el.monthlySvg;
+        var tooltip = el.chartTooltip;
+        tooltip.classList.remove('visible');
+
+        if (months.length === 0) {
+          svg.innerHTML = '';
+          return;
+        }
+
+        var rect = el.chartStage.getBoundingClientRect();
+        var width = Math.max(280, Math.round(rect.width || 330));
+        var height = Math.max(175, Math.round(rect.height || 194));
+
+        var padL = 42;
+        var padR = 34;
+        var padT = 12;
+        var padB = 24;
+        var plotW = width - padL - padR;
+        var plotH = height - padT - padB;
+
+        var maxXym = 0;
+        var maxCount = 0;
+        months.forEach(function (m) {
+          if (m.totalXym > maxXym) maxXym = m.totalXym;
+          if (m.count > maxCount) maxCount = m.count;
+        });
+
+        var yMaxXym = maxXym > 0 ? maxXym * 1.15 : 100;
+        var yMaxCount = maxCount > 0 ? Math.ceil(maxCount * 1.2) : 5;
+        if (yMaxCount < 2) yMaxCount = 2;
+
+        var n = months.length;
+        var stepX = plotW / n;
+        var barW = Math.max(7, Math.min(34, stepX * 0.56));
+
+        var parts = [];
+        parts.push(
+          '<defs>' +
+            '<linearGradient id="barGradNormal" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#c084fc" stop-opacity="0.95" />' +
+              '<stop offset="100%" stop-color="#6d28d9" stop-opacity="0.52" />' +
+            '</linearGradient>' +
+            '<linearGradient id="barGradSelected" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#f0abfc" stop-opacity="1" />' +
+              '<stop offset="100%" stop-color="#a855f7" stop-opacity="0.92" />' +
+            '</linearGradient>' +
+            '<filter id="lineGlow" x="-25%" y="-25%" width="150%" height="150%">' +
+              '<feGaussianBlur stdDeviation="2.4" result="blur" />' +
+              '<feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>' +
+            '</filter>' +
+          '</defs>'
+        );
+
+        // 横グリッド & 左右Y軸ラベル（4段階）
+        var ticks = 3;
+        for (var t = 0; t <= ticks; t++) {
+          var frac = t / ticks;
+          var yPos = padT + plotH * (1 - frac);
+          parts.push(
+            '<line x1="' + padL + '" y1="' + yPos.toFixed(1) + '" x2="' + (width - padR) + '" y2="' + yPos.toFixed(1) + '" stroke="rgba(168,85,247,0.18)" stroke-dasharray="' + (t === 0 ? '' : '3 3') + '" />'
+          );
+
+          var leftVal = yMaxXym * frac;
+          var leftLabel = leftVal >= 1000 ? formatNum(leftVal, 0) : formatNum(leftVal, 0);
+          parts.push(
+            '<text x="' + (padL - 5) + '" y="' + (yPos + 3.5).toFixed(1) + '" text-anchor="end" fill="rgba(216,180,254,0.72)" font-size="9.5" font-family="ui-monospace,monospace">' + escapeHtml(leftLabel) + '</text>'
+          );
+
+          var rightVal = Math.round(yMaxCount * frac);
+          parts.push(
+            '<text x="' + (width - padR + 5) + '" y="' + (yPos + 3.5).toFixed(1) + '" text-anchor="start" fill="rgba(240,171,252,0.82)" font-size="9.5" font-family="ui-monospace,monospace">' + rightVal + '回</text>'
+          );
+        }
+
+        // X軸ラベル間引き
+        var maxLabels = Math.max(3, Math.floor(plotW / 54));
+        var labelStride = Math.max(1, Math.ceil(n / maxLabels));
+        var lineCoords = [];
+
+        months.forEach(function (m, i) {
+          var cx = padL + stepX * (i + 0.5);
+          var barH = Math.max(2, (m.totalXym / yMaxXym) * plotH);
+          var barX = cx - barW / 2;
+          var barY = padT + plotH - barH;
+          var isSel = state.selectedMonth === m.monthKey;
+
+          parts.push(
+            '<rect x="' + barX.toFixed(1) + '" y="' + barY.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + barH.toFixed(1) + '" rx="4" fill="url(#' + (isSel ? 'barGradSelected' : 'barGradNormal') + ')" stroke="' + (isSel ? '#ffffff' : 'rgba(216,180,254,0.28)') + '" stroke-width="' + (isSel ? '1.6' : '0.7') + '" />'
+          );
+
+          var py = padT + plotH - (m.count / yMaxCount) * plotH;
+          lineCoords.push({ x: cx, y: py, isSel: isSel });
+
+          // 最後と選択月が近すぎないよう調整しつつラベル描画
+          var showLabel = (i % labelStride === 0) || (i === n - 1) || isSel;
+          if (showLabel) {
+            var shortLabel = m.monthKey.slice(2).replace('-', '/');
+            parts.push(
+              '<text x="' + cx.toFixed(1) + '" y="' + (height - 6) + '" text-anchor="middle" fill="' + (isSel ? '#ffffff' : 'rgba(216,180,254,0.74)') + '" font-size="9.5" font-weight="' + (isSel ? '800' : '500') + '" font-family="ui-monospace,monospace">' + escapeHtml(shortLabel) + '</text>'
+            );
+          }
+        });
+
+        // 発光折れ線
+        if (lineCoords.length > 1) {
+          var pathD = lineCoords.map(function (pt, idx) {
+            return (idx === 0 ? 'M ' : 'L ') + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1);
+          }).join(' ');
+          parts.push(
+            '<path d="' + pathD + '" fill="none" stroke="#e879f9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#lineGlow)" />'
+          );
+        }
+
+        // マーカー点
+        lineCoords.forEach(function (pt) {
+          parts.push(
+            '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="' + (pt.isSel ? '4.8' : '3.4') + '" fill="' + (pt.isSel ? '#ffffff' : '#f0abfc') + '" stroke="#3b0764" stroke-width="1.8" />'
+          );
+        });
+
+        // タップ＆ホバー用ヒット領域
+        months.forEach(function (m, i) {
+          var hitX = padL + stepX * i;
+          parts.push(
+            '<rect class="svg-hit" data-idx="' + i + '" x="' + hitX.toFixed(1) + '" y="' + padT + '" width="' + stepX.toFixed(1) + '" height="' + (plotH + padB) + '" fill="transparent" style="cursor:pointer;" />'
+          );
+        });
+
+        svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+        svg.innerHTML = parts.join('');
+
+        var showTip = function (idx, clientX, clientY) {
+          var m = months[idx];
+          if (!m) return;
+          tooltip.innerHTML =
+            '<div class="tt-title">' + escapeHtml(m.label) + '</div>' +
+            '<div class="tt-row"><span>回数</span><span class="tt-val" style="color:#f0abfc;">' + formatNum(m.count, 0) + ' 回</span></div>' +
+            '<div class="tt-row"><span>取得XYM</span><span class="tt-val" style="color:#e9d5ff;">' + formatMicroXym(m.totalMicro, 2, false) + '</span></div>';
+          tooltip.classList.add('visible');
+
+          var stageRect = el.chartStage.getBoundingClientRect();
+          var relX = clientX - stageRect.left;
+          var relY = clientY - stageRect.top;
+          var tipW = tooltip.offsetWidth || 152;
+          var tipH = tooltip.offsetHeight || 68;
+
+          var tx = relX + 10;
+          if (tx + tipW > stageRect.width - 4) tx = Math.max(4, relX - tipW - 10);
+          var ty = Math.max(4, Math.min(stageRect.height - tipH - 4, relY - tipH / 2));
+          tooltip.style.transform = 'translate(' + Math.round(tx) + 'px,' + Math.round(ty) + 'px)';
+        };
+
+        var hits = svg.querySelectorAll('.svg-hit');
+        hits.forEach(function (hit) {
+          var idx = parseInt(hit.getAttribute('data-idx'), 10);
+          hit.addEventListener('mousemove', function (ev) { showTip(idx, ev.clientX, ev.clientY); });
+          hit.addEventListener('mouseenter', function (ev) { showTip(idx, ev.clientX, ev.clientY); });
+          hit.addEventListener('mouseleave', function () { tooltip.classList.remove('visible'); });
+          hit.addEventListener('click', function (ev) {
+            var m = months[idx];
+            if (!m) return;
+            selectMonth(m.monthKey);
+            showTip(idx, ev.clientX, ev.clientY);
+          });
+        });
+      }
+
+      // =======================================================================
+      // 4. 月別サマリーテーブル（5列のみ）
+      // =======================================================================
+      function formatMomCellHtml(diffVal, unit, decimals) {
+        if (diffVal === null || diffVal === undefined) {
+          return '<span style="color:var(--text-muted);">-</span>';
+        }
+        var sign = diffVal > 0 ? '+' : '';
+        var color = diffVal > 0 ? 'var(--positive)' : (diffVal < 0 ? 'var(--negative)' : 'var(--text-muted)');
+        var valStr = decimals > 0 ? formatNum(diffVal, decimals, decimals) : formatNum(diffVal, 0);
+        return '<span class="mono" style="color:' + color + ';font-weight:700;">' + sign + valStr + unit + '</span>';
+      }
+
+      function renderMonthlyTable() {
+        var rows = getFilteredMonthsAsc().slice();
+        var key = state.sortKey;
+        var dir = state.sortDir === 'asc' ? 1 : -1;
+
+        rows.sort(function (a, b) {
+          if (key === 'monthKey') return a.monthKey.localeCompare(b.monthKey) * dir;
+          var va = a[key];
+          var vb = b[key];
+          if (va === null && vb === null) return 0;
+          if (va === null) return 1;
+          if (vb === null) return -1;
+          return (va - vb) * dir;
+        });
+
+        document.querySelectorAll('.sort-btn').forEach(function (btn) {
+          var ind = btn.querySelector('.sort-ind');
+          if (!ind) return;
+          ind.textContent = btn.dataset.sort === state.sortKey ? (state.sortDir === 'asc' ? '↑' : '↓') : '↕';
+        });
+
+        el.monthlyTbody.innerHTML = '';
+        rows.forEach(function (m) {
+          var tr = document.createElement('tr');
+          tr.className = 'clickable' + (state.selectedMonth === m.monthKey ? ' selected-row' : '');
+          tr.innerHTML =
+            '<td style="font-weight:700;color:#ffffff;">' + escapeHtml(m.monthKey.replace('-', '/')) + '</td>' +
+            '<td class="text-right mono" style="font-weight:700;color:#f0abfc;">' + formatNum(m.count, 0) + '回</td>' +
+            '<td class="text-right mono" style="font-weight:700;color:#f3e8ff;">' + formatMicroXym(m.totalMicro, 2, false) + '</td>' +
+            '<td class="text-right">' + formatMomCellHtml(m.momCount, '回', 0) + '</td>' +
+            '<td class="text-right">' + formatMomCellHtml(m.momXym, '', 2) + '</td>';
+
+          tr.addEventListener('click', function () {
+            selectMonth(state.selectedMonth === m.monthKey ? 'ALL' : m.monthKey);
+          });
+          el.monthlyTbody.appendChild(tr);
+        });
+      }
+
+      // =======================================================================
+      // 5. 詳細ハーベスト履歴テーブル
+      // =======================================================================
+      function getFilteredHistoryRows() {
+        var list = state.harvests;
+        if (state.historyScope === 'month' && state.selectedMonth !== 'ALL') {
+          return list.filter(function (h) { return h.monthKey === state.selectedMonth; });
+        }
+        if (state.selectedYear !== 'ALL') {
+          return list.filter(function (h) { return h.year === state.selectedYear; });
+        }
+        return list;
+      }
+
+      function renderHistoryTable() {
+        var hasSelectedMonth = state.selectedMonth !== 'ALL' && state.monthlyMap.has(state.selectedMonth);
+        el.historyModeMonth.disabled = !hasSelectedMonth;
+        if (!hasSelectedMonth && state.historyScope === 'month') state.historyScope = 'all';
+
+        el.historyModeMonth.classList.toggle('active', state.historyScope === 'month');
+        el.historyModeAll.classList.toggle('active', state.historyScope === 'all');
+
+        var filtered = getFilteredHistoryRows();
+        if (state.historyScope === 'month' && hasSelectedMonth) {
+          el.historyTitle.textContent = '詳細履歴 (' + state.monthlyMap.get(state.selectedMonth).label + '・' + formatNum(filtered.length, 0) + '件)';
+        } else if (state.selectedYear !== 'ALL') {
+          el.historyTitle.textContent = '詳細履歴 (' + state.selectedYear + '年・' + formatNum(filtered.length, 0) + '件)';
+        } else {
+          el.historyTitle.textContent = '詳細履歴 (全' + formatNum(filtered.length, 0) + '件)';
+        }
+
+        var visible = filtered.slice(0, state.historyVisibleCount);
+        el.historyTbody.innerHTML = '';
+
+        if (visible.length === 0) {
+          el.historyTbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:18px;">該当する履歴はありません</td></tr>';
+          el.historyPagination.classList.add('hidden');
+          return;
+        }
+
+        visible.forEach(function (h) {
+          var tr = document.createElement('tr');
+          var estMark = h.estimated ? ' <span style="font-size:0.65rem;color:var(--warning);">(近似)</span>' : '';
+          tr.innerHTML =
+            '<td class="mono">' + escapeHtml(h.jstDateTime) + estMark + '</td>' +
+            '<td><a class="explorer-link" href="https://symbol.fyi/blocks/' + encodeURIComponent(h.height) + '" target="_blank" rel="noopener noreferrer">#' + escapeHtml(formatNum(h.heightNum, 0)) + '</a></td>' +
+            '<td class="text-right mono" style="font-weight:700;color:#e9d5ff;">+' + escapeHtml(formatMicroXym(h.amountMicro, 6, true)) + '</td>';
+          el.historyTbody.appendChild(tr);
+        });
+
+        if (filtered.length > visible.length) {
+          el.historyPagination.classList.remove('hidden');
+          el.historyCountInfo.textContent = formatNum(visible.length, 0) + ' / ' + formatNum(filtered.length, 0) + ' 件表示';
+        } else {
+          el.historyPagination.classList.add('hidden');
+        }
+      }
+
+      // =======================================================================
+      // CSV出力（UTF-8 BOM付き・平均/最高列なし）
+      // =======================================================================
+      function downloadCsv(filename, rows) {
+        var csvBody = rows.map(function (cols) {
+          return cols.map(function (cell) {
+            var s = String(cell == null ? '' : cell);
+            return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+          }).join(',');
+        }).join('\r\n');
+
+        var blob = new Blob(['\uFEFF' + csvBody], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      }
+
+      function exportMonthlyCsv() {
+        var months = getFilteredMonthsAsc().slice().reverse();
+        if (months.length === 0) {
+          showToast('出力する月別データがありません', 'warning');
+          return;
+        }
+        var rows = [['年月', '回数', '取得XYM', '前月比(回数)', '前月比(XYM)']];
+        months.forEach(function (m) {
+          rows.push([
+            m.monthKey,
+            m.count,
+            formatMicroXym(m.totalMicro, 6, true).replace(/,/g, ''),
+            m.momCount === null ? '' : m.momCount,
+            m.momXym === null ? '' : m.momXym.toFixed(6)
+          ]);
+        });
+        var suffix = state.account ? state.account.rawAddress.slice(0, 8) : 'xym';
+        downloadCsv('xym_monthly_' + suffix + '.csv', rows);
+        showToast('月別CSVを出力しました', 'success');
+      }
+
+      function exportHistoryCsv() {
+        var list = getFilteredHistoryRows();
+        if (list.length === 0) {
+          showToast('出力する履歴データがありません', 'warning');
+          return;
+        }
+        var rows = [['日時(JST)', '年月', 'ブロック高', '取得XYM']];
+        list.forEach(function (h) {
+          rows.push([
+            h.jstDateTime,
+            h.monthKey,
+            h.height,
+            formatMicroXym(h.amountMicro, 6, true).replace(/,/g, '')
+          ]);
+        });
+        var suffix = state.account ? state.account.rawAddress.slice(0, 8) : 'xym';
+        downloadCsv('xym_history_' + suffix + '.csv', rows);
+        showToast('詳細CSVを出力しました', 'success');
+      }
+
+      // =======================================================================
+      // 初期化 & イベント登録
+      // =======================================================================
+      function updateClearBtn() {
+        if (!el.clearInputBtn || !el.addressInput) return;
+        el.clearInputBtn.classList.toggle('hidden', el.addressInput.value.length === 0);
+      }
+
+      function renderNodePresets() {
+        el.nodePresets.innerHTML = '';
+        BUILTIN_NODES.slice(0, 6).forEach(function (u) {
+          var chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'preset-chip';
+          chip.textContent = formatShortNodeName(u);
+          chip.addEventListener('click', function () {
+            el.customNodeUrl.value = u;
+            showToast('ノードURLをセットしました', 'info');
+          });
+          el.nodePresets.appendChild(chip);
+        });
+      }
+
+      function cacheDomElements() {
+        var $ = function (id) { return document.getElementById(id); };
+        el = {
+          toastContainer: $('toast-container'),
+          headerNodeDot: $('header-node-dot'),
+          headerNodeText: $('header-node-text'),
+          toggleSettingsBtn: $('toggle-node-settings-btn'),
+          settingsDrawer: $('node-settings-drawer'),
+          settingsActiveNodeUrl: $('settings-active-node-url'),
+
+          nodeModeSelect: $('node-mode-select'),
+          maxPagesSelect: $('max-pages-select'),
+          manualNodeSection: $('manual-node-section'),
+          customNodeUrl: $('custom-node-url'),
+          testNodeBtn: $('test-node-btn'),
+          nodePresets: $('node-presets'),
+          autoNodeTestRow: $('auto-node-test-row'),
+          autoTestBtn: $('auto-test-btn'),
+          nodeTestResult: $('node-test-result'),
+          blockCacheInfo: $('block-cache-info'),
+          clearCacheBtn: $('clear-cache-btn'),
+
+          searchForm: $('search-form'),
+          addressInput: $('address-input'),
+          clearInputBtn: $('clear-input-btn'),
+          favToggleBtn: $('favorite-toggle-btn'),
+          favStarIcon: $('fav-star-icon'),
+          searchBtn: $('search-btn'),
+          searchBtnSpinner: $('search-btn-spinner'),
+          searchBtnLabel: $('search-btn-label'),
+          savedChipsRow: $('saved-chips-row'),
+
+          progressPanel: $('progress-panel'),
+          progressPhase: $('progress-phase'),
+          progressPercent: $('progress-percent'),
+          progressFill: $('progress-fill'),
+          progressDetail: $('progress-detail'),
+          finishEarlyBtn: $('finish-early-btn'),
+          cancelScanBtn: $('cancel-scan-btn'),
+          commLog: $('comm-log'),
+          alertContainer: $('alert-container'),
+
+          landingSection: $('landing-section'),
+          dashboardRoot: $('dashboard-root'),
+
+          badgeHarvestLink: $('badge-harvest-link'),
+          badgePartial: $('badge-partial'),
+          badgeEstimatedNote: $('badge-estimated-note'),
+          dispAddressShort: $('disp-address-short'),
+          copyAddressBtn: $('copy-address-btn'),
+
+          kpiCount: $('kpi-count'),
+          kpiPeriod: $('kpi-period'),
+          kpiTotalXym: $('kpi-total-xym'),
+          kpiMonthsCount: $('kpi-months-count'),
+          kpiBalance: $('kpi-balance'),
+          kpiBalanceUnit: $('kpi-balance-unit'),
+          toggleBalanceBtn: $('toggle-balance-btn'),
+          toggleBalanceIcon: $('toggle-balance-icon'),
+          toggleBalanceLabel: $('toggle-balance-label'),
+          kpiImportance: $('kpi-importance'),
+          kpiLatestDate: $('kpi-latest-date'),
+          kpiLatestTime: $('kpi-latest-time'),
+
+          zeroHarvestNotice: $('zero-harvest-notice'),
+          monthlyAnalyticsSection: $('monthly-analytics-section'),
+          monthlyTableSection: $('monthly-table-section'),
+          historySection: $('history-section'),
+
+          yearTabs: $('year-tabs'),
+          prevMonthBtn: $('prev-month-btn'),
+          monthSelect: $('month-select'),
+          nextMonthBtn: $('next-month-btn'),
+
+          smTitle: $('sm-title'),
+          smCompareLabel: $('sm-compare-label'),
+          smCount: $('sm-count'),
+          smCountMom: $('sm-count-mom'),
+          smXym: $('sm-xym'),
+          smXymMom: $('sm-xym-mom'),
+
+          chartStage: $('chart-stage'),
+          monthlySvg: $('monthly-svg'),
+          chartTooltip: $('chart-tooltip'),
+
+          exportMonthlyCsvBtn: $('export-monthly-csv-btn'),
+          monthlyTbody: $('monthly-tbody'),
+
+          historyTitle: $('history-title'),
+          historyModeMonth: $('history-mode-month'),
+          historyModeAll: $('history-mode-all'),
+          exportHistoryCsvBtn: $('export-history-csv-btn'),
+          historyTbody: $('history-tbody'),
+          historyPagination: $('history-pagination'),
+          historyCountInfo: $('history-count-info'),
+          loadMoreBtn: $('load-more-btn')
+        };
+      }
+
+      function bindEvents() {
+        el.searchForm.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          runHarvestScan();
+        });
+
+        el.addressInput.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            runHarvestScan();
+          }
+        });
+
+        el.addressInput.addEventListener('input', function () {
+          updateClearBtn();
+          syncFavoriteButton();
+        });
+
+        el.clearInputBtn.addEventListener('click', function () {
+          el.addressInput.value = '';
+          updateClearBtn();
+          syncFavoriteButton();
+          el.addressInput.focus();
+        });
+
+        el.favToggleBtn.addEventListener('click', function () {
+          toggleFavoriteAddress(normalizeAddress(el.addressInput.value));
+        });
+
+        el.toggleSettingsBtn.addEventListener('click', function () {
+          var isHidden = el.settingsDrawer.classList.toggle('hidden');
+          el.toggleSettingsBtn.setAttribute('aria-expanded', String(!isHidden));
+        });
+
+        el.nodeModeSelect.addEventListener('change', function () {
+          var isManual = el.nodeModeSelect.value === 'manual';
+          el.manualNodeSection.classList.toggle('hidden', !isManual);
+          el.autoNodeTestRow.classList.toggle('hidden', isManual);
+          el.nodeTestResult.classList.add('hidden');
+        });
+
+        el.testNodeBtn.addEventListener('click', function () { runNodeConnectionTest(false); });
+        el.autoTestBtn.addEventListener('click', function () { runNodeConnectionTest(true); });
+        el.clearCacheBtn.addEventListener('click', clearBlockCache);
+
+        el.cancelScanBtn.addEventListener('click', function () {
+          if (state.abortController) state.abortController.abort();
+        });
+
+        el.finishEarlyBtn.addEventListener('click', function () {
+          state.finishEarlyRequested = true;
+          el.finishEarlyBtn.disabled = true;
+          appendLog('取得済みデータで集計を完了します…', 'warn');
+        });
+
+        el.copyAddressBtn.addEventListener('click', function () {
+          if (state.account && state.account.formattedAddress) {
+            copyToClipboard(state.account.formattedAddress);
+          }
+        });
+
+        // アカウント残高の表示／非表示プッシュボタン
+        el.toggleBalanceBtn.addEventListener('click', function () {
+          state.hideBalance = !state.hideBalance;
+          safeStorageSet(STORAGE_HIDE_BALANCE_KEY, state.hideBalance ? '1' : '0');
+          renderBalanceDisplay();
+        });
+
+        // 月ナビゲーター操作
+        el.prevMonthBtn.addEventListener('click', function () { stepMonth(-1); });
+        el.nextMonthBtn.addEventListener('click', function () { stepMonth(1); });
+        el.monthSelect.addEventListener('change', function () {
+          selectMonth(el.monthSelect.value);
+        });
+
+        // 月別テーブルソート
+        document.querySelectorAll('.sort-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var key = btn.dataset.sort;
+            if (state.sortKey === key) {
+              state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+            } else {
+              state.sortKey = key;
+              state.sortDir = 'desc';
+            }
+            renderMonthlyTable();
+          });
+        });
+
+        // 詳細履歴切替
+        el.historyModeMonth.addEventListener('click', function () {
+          if (state.selectedMonth === 'ALL') return;
+          state.historyScope = 'month';
+          state.historyVisibleCount = HISTORY_PAGE_SIZE;
+          renderHistoryTable();
+        });
+
+        el.historyModeAll.addEventListener('click', function () {
+          state.historyScope = 'all';
+          state.historyVisibleCount = HISTORY_PAGE_SIZE;
+          renderHistoryTable();
+        });
+
+        el.loadMoreBtn.addEventListener('click', function () {
+          state.historyVisibleCount += HISTORY_PAGE_SIZE;
+          renderHistoryTable();
+        });
+
+        el.exportMonthlyCsvBtn.addEventListener('click', exportMonthlyCsv);
+        el.exportHistoryCsvBtn.addEventListener('click', exportHistoryCsv);
+
+        var resizeTimer = null;
+        window.addEventListener('resize', function () {
+          if (state.lastChartMonths.length === 0) return;
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(function () {
+            renderMonthlyChart();
+          }, 120);
+        });
+      }
+
+      function init() {
+        cacheDomElements();
+        state.hideBalance = safeStorageGet(STORAGE_HIDE_BALANCE_KEY) === '1';
+        renderBalanceDisplay();
+        renderNodePresets();
+        loadBlockCacheFromStorage();
+        loadSavedAddresses();
+        bindEvents();
+        updateClearBtn();
+        syncFavoriteButton();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
+```
